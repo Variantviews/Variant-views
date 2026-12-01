@@ -257,6 +257,13 @@ def main():
         return float(ser.iloc[-1] / ser.iloc[-2] - 1)
     day_r = {sym: latest_change(sym) for sym in symbols}
 
+    # A position bought on a trade date only counts moves after that date's close
+    for sym, info in trade_info.items():
+        if info.get("status") == "held" and "bought" in info and sym in raw_upto:
+            ser = raw_upto[sym].dropna()
+            if len(ser) < 2 or ser.index[-2] < pd.Timestamp(info["bought"]):
+                day_r[sym] = None
+
     def day_pct(syms):
         """Value-weighted daily change for a group of positions, in percent."""
         gain = prev_val = 0.0
