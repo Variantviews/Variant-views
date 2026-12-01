@@ -155,8 +155,12 @@ def main():
     prices = prices.sort_index()
     us_days = prices.index[prices["SPY"].notna()]
     now_ny = pd.Timestamp.now(tz="America/New_York")   # handles US daylight saving
-    if (now_ny.hour, now_ny.minute) < (16, 10):        # US market closes at 16:00 New York time
+    # Today's prices are used from shortly after the US open (09:30 New York time), so the site
+    # shows live values during the session; after the close (16:00) they become the final close.
+    live = (9, 45) <= (now_ny.hour, now_ny.minute) < (16, 10)
+    if (now_ny.hour, now_ny.minute) < (9, 45):
         us_days = us_days[us_days < pd.Timestamp(now_ny.date())]
+    live = live and len(us_days) > 0 and us_days.max() == pd.Timestamp(now_ny.date())
 
     print("Latest complete US trading day:", str(us_days.max().date()) if len(us_days) else None,
           "| New York time now:", now_ny.strftime("%Y-%m-%d %H:%M"))
@@ -319,6 +323,8 @@ def main():
     summary = {
         "inception": INCEPTION,
         "as_of": last.strftime("%Y-%m-%d"),
+        "live": bool(live),                                   # true while the US market is open
+        "updated_at": now_ny.strftime("%Y-%m-%d %H:%M"),       # New York time of this run
         "portfolio_return_pct": pct(portfolio.loc[last]),
         "portfolio_day_return_pct": day_pct(symbols),
         "benchmarks": {b: pct(bench_rel.loc[last, b]) for b in BENCHMARKS},
