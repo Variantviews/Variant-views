@@ -118,7 +118,11 @@ function renderQuote(perf, latest) {
     const dayGain = value - value / (1 + day / 100);
     dayEl.className = `quote-day num ${dir(day, 2)}`;
     dayEl.textContent = `${sign(round(dayGain, 0))}${usd(dayGain)} (${pct(day, 2)})`;
-    dateEl.textContent = new Date(`${latest.as_of}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+    const dayLabel = new Date(`${latest.as_of}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+    // While the US market is open, show that the figures are live, with the time of the update
+    const t = latest.live && latest.updated_at ? latest.updated_at.slice(11, 16) : "";
+    const time12 = t ? new Date(`2000-01-01T${t}:00`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+    dateEl.textContent = time12 ? `${dayLabel}, ${time12} ET (market open)` : dayLabel;
   } else {
     dayEl.textContent = "";
   }
