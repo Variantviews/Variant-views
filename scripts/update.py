@@ -60,6 +60,62 @@ def download(symbols, start):
     return close.groupby(level=0).last()
 
 
+def download_recent(symbols):
+    """Last couple of weeks only, requested a different way (period instead of dates).
+    Used when the normal request comes back without the latest trading day."""
+    df = yf.download(symbols, period="1mo", auto_adjust=True, progress=False, threads=False)
+    close = df["Close"]
+    if isinstance(close, pd.Series):
+        close = close.to_frame(symbols[0])
+    idx = pd.to_datetime(close.index)
+    if idx.tz is not None:
+        idx = idx.tz_localize(None)
+    close.index = idx.normalize()
+    return close.groupby(level=0).last()
+
+
+# US stock market holidays (NYSE), so missing data on these days isn't treated as a problem
+US_HOLIDAYS = {pd.Timestamp(d) for d in [
+    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19",
+    "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+    "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+]}
+
+
+def expected_us_day():
+    """The latest US trading day that should be complete by now."""
+    now_ny = pd.Timestamp.now(tz="America/New_York")
+    d = pd.Timestamp(now_ny.date())
+    if (now_ny.hour, now_ny.minute) < (16, 10):
+        d -= pd.Timedelta(days=1)
+    while d.weekday() >= 5 or d in US_HOLIDAYS:
+        d -= pd.Timedelta(days=1)
+    return d
+
+
+def fill_from_ticker(prices, syms, want):
+    """Last resort: ask for each stale symbol on its own, through a different Yahoo request,
+    and fill in the days that were missing."""
+    filled = []
+    for sym in syms:
+        try:
+            h = yf.Ticker(sym).history(period="1mo", auto_adjust=True)["Close"]
+            if h.empty:
+                continue
+            idx = pd.to_datetime(h.index)
+            if idx.tz is not None:
+                idx = idx.tz_localize(None)
+            h.index = idx.normalize()
+            h = h.groupby(level=0).last()
+            prices = prices.reindex(prices.index.union(h.index))
+            prices[sym] = prices[sym].combine_first(h) if sym in prices else h.reindex(prices.index)
+            filled.append(sym)
+        except Exception as e:
+            print(f"Single-symbol fill failed for {sym}: {e}")
+    return prices, filled
+
+
 def fx_to_usd(ccy, start):
     """Series giving the USD value of one unit of `ccy`."""
     s = download([f"{ccy}USD=X"], start).iloc[:, 0].dropna()
@@ -112,6 +168,29 @@ def main():
     for sym in symbols + benches:
         if sym not in prices:
             prices[sym] = float("nan")
+    # If the latest US trading day is missing, ask Yahoo again in a different way
+    want = expected_us_day()
+    have = prices["SPY"].last_valid_index() if "SPY" in prices and prices["SPY"].notna().any() else None
+    if have is None or have < want:
+        print(f"Latest US day received is {have.date() if have is not None else None}, expected {want.date()}: retrying")
+        try:
+            recent = download_recent(symbols + renamed + benches)
+            prices = recent.combine_first(prices)
+            have = prices["SPY"].last_valid_index()
+            print(f"After retry, latest US day is {have.date()}"
+                  + ("" if have >= want else " (still missing: possibly a market holiday or a Yahoo delay)"))
+        except Exception as e:
+            print(f"Retry failed: {e}")
+
+    # Still missing for some symbols? Ask for each of them on its own
+    stale = [c for c in symbols + renamed + benches
+             if c in prices and prices[c].notna().any() and prices[c].last_valid_index() < want
+             and c not in RENAMES]
+    if stale:
+        prices, filled = fill_from_ticker(prices, stale, want)
+        still = [c for c in stale if prices[c].last_valid_index() < want]
+        print(f"Filled {len(filled)} symbols one by one; still behind: {still or 'none'}")
+
     print("Prices received per symbol:", prices.notna().sum().to_dict())
     print("Latest date per symbol:", {c: str(prices[c].last_valid_index().date()) if prices[c].notna().any() else None
                                       for c in prices.columns})
@@ -335,6 +414,13 @@ def main():
     with open(DATA / "latest.json", "w") as f:
         json.dump(summary, f, indent=2)
 
+    # Alert: if, by the next morning in New York, the latest US close still hasn't arrived,
+    # leave a marker so the workflow ends with a red cross (and GitHub emails you)
+    now_ny = pd.Timestamp.now(tz="America/New_York")
+    if pd.Timestamp(summary["as_of"]) < expected_us_day() and 6 <= now_ny.hour < 16:
+        msg = f"Data is behind: latest day {summary['as_of']}, expected {expected_us_day().date()}"
+        print("WARNING:", msg)
+        Path("/tmp/vv_stale").write_text(msg)
     print(f"Updated through {summary['as_of']}: portfolio "
           f"{summary['portfolio_return_pct']}% since {INCEPTION}")
 
