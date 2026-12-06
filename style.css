@@ -321,7 +321,7 @@ footer .author { color: var(--ink); }
 
 /* Justified text: straight edges on both sides, full width of its box */
 .prose p, .writeup-text > p, .writeup-text .change > p {
-  text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty;
+  text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty;
 }
 .writeup-text .sources li, .bought-line { text-align: left; }
 
@@ -332,6 +332,6 @@ footer .author { color: var(--ink); }
 .writeup-text .sources li { font-size: 14.5px; line-height: 1.55; }
 
 /* Equal side margins for the long reading text */
-.prose, .writeup-text { padding-left: 40px; padding-right: 40px; }
-@media (max-width: 760px) { .prose, .writeup-text { padding-left: 16px; padding-right: 16px; } }
-@media (max-width: 480px) { .prose, .writeup-text { padding-left: 6px; padding-right: 6px; } }
+.writeup-text { padding-left: 40px; padding-right: 40px; }
+@media (max-width: 760px) { .writeup-text { padding-left: 16px; padding-right: 16px; } }
+@media (max-width: 480px) { .writeup-text { padding-left: 6px; padding-right: 6px; } }
