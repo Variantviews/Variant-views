@@ -256,7 +256,7 @@ a { color: var(--link); }
 .writeup > summary::-webkit-details-marker { display: none; }
 .writeup > summary .chev { width: 8px; height: 8px; }
 .writeup[open] > summary .chev { transform: rotate(-135deg) translate(-2px, -2px); }
-.writeup-text { max-width: 44em; padding-bottom: 6px; }
+.writeup-text { max-width: none; padding-bottom: 6px; }
 .writeup-text p { margin: 0 0 12px; font-size: 16.5px; line-height: 1.65; color: var(--t-text); }
 .writeup-text .placeholder { color: var(--t-muted); }
 .writeup .milestones { list-style: none; padding: 0; margin: 8px 0 0; }
@@ -290,7 +290,7 @@ a { color: var(--link); }
 .t-figs b { display: block; font-size: 18px; font-weight: 700; font-stretch: var(--cond); color: var(--ink); }
 .summary { margin: 0; font-size: 18px; line-height: 1.65; max-width: 38em; }
 .placeholder { color: var(--muted); }
-.prose { max-width: 44em; }
+.prose { max-width: none; }
 .prose p { margin: 12px 0 0; font-size: 17px; line-height: 1.7; }
 .milestones { list-style: none; padding: 0; margin: 18px 0 0; max-width: 38em; }
 .milestones li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
@@ -317,3 +317,9 @@ footer p { margin: 0 0 6px; }
 footer .author { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Justified text: straight edges on both sides, full width of its box */
+.prose p, .writeup-text > p, .writeup-text .change > p {
+  text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty;
+}
+.writeup-text .sources li, .bought-line { text-align: left; }
