@@ -24,6 +24,7 @@
   --brand-weight: 395;
   --cond: 72%;
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   color-scheme: dark;
 }
 
@@ -323,3 +324,9 @@ footer .author { color: var(--ink); }
   text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty;
 }
 .writeup-text .sources li, .bought-line { text-align: left; }
+
+/* Serif for long reading text: Philosophy, write-ups and sources */
+.prose p, .writeup-text > p, .writeup-text .sources li {
+  font-family: var(--serif); font-size: 17.5px; line-height: 1.7; font-optical-sizing: auto;
+}
+.writeup-text .sources li { font-size: 14.5px; line-height: 1.55; }
