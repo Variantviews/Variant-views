@@ -330,3 +330,8 @@ footer .author { color: var(--ink); }
   font-family: var(--serif); font-size: 17.5px; line-height: 1.7; font-optical-sizing: auto;
 }
 .writeup-text .sources li { font-size: 14.5px; line-height: 1.55; }
+
+/* Equal side margins for the long reading text */
+.prose, .writeup-text { padding-left: 40px; padding-right: 40px; }
+@media (max-width: 760px) { .prose, .writeup-text { padding-left: 16px; padding-right: 16px; } }
+@media (max-width: 480px) { .prose, .writeup-text { padding-left: 6px; padding-right: 6px; } }
