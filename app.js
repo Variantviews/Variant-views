@@ -439,6 +439,22 @@ function soldRow(t) {
   </tr>`;
 }
 
+// Quarterly check-ins: one expandable report per date, newest first, from content/checkins.json
+function renderCheckins(list) {
+  const box = document.getElementById("checkin-list");
+  if (!box) return;
+  const items = (Array.isArray(list) && list.length ? list : [{ date: "2027-02-02", text: "" }])
+    .filter((x) => x && x.date).sort((a, b) => (a.date < b.date ? 1 : -1));
+  box.innerHTML = items.map((x) => {
+    const paras = String(x.text || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+    const body = paras.length ? paras.map((t) => `<p>${esc(t)}</p>`).join("")
+      : `<p class="placeholder">Coming soon.</p>`;
+    return `<details class="writeup checkin" id="checkin-${esc(x.date)}">
+      <summary>${esc(longDate(x.date))}<span class="chev" aria-hidden="true"></span></summary>
+      <div class="writeup-text">${body}</div></details>`;
+  }).join("");
+}
+
 function renderBook(theses, content) {
   $("#book").innerHTML = theses.map((t) => {
     const multi = t.held.length > 1;
@@ -480,9 +496,13 @@ function renderBook(theses, content) {
 
 // ---- Start ------------------------------------------------------------------------
 async function init() {
-  const [hText, lText, pText, cText] = await Promise.all([
+  const [hText, lText, pText, cText, qText] = await Promise.all([
     load("portfolio/holdings.csv"), load("data/latest.json"), load("data/performance.csv"), load("content/theses.json"),
+    load("content/checkins.json"),
   ]);
+  let checkins = null;
+  try { checkins = qText ? JSON.parse(qText) : null; } catch (e) { checkins = null; }
+  renderCheckins(checkins);
   if (!hText) {
     $("#q-change").textContent = "The portfolio data couldn’t be loaded. Refresh the page to try again.";
     return;
