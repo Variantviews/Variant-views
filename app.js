@@ -529,6 +529,8 @@ async function init() {
     openRow(tile.dataset.row, !matchMedia("(prefers-reduced-motion: reduce)").matches);
   });
   if (location.hash.startsWith("#row-")) openRow(location.hash.slice(1), false);
+  else restoreReading();
+  trackReading();
 
   // Keep the address bar at plain variantviews.com: links inside the page scroll without adding #… to the URL
   document.addEventListener("click", (e) => {
@@ -569,6 +571,42 @@ async function init() {
     clearTimeout(timer);
     timer = setTimeout(() => { renderHeat(theses); drawChart(perf); }, 150);
   });
+}
+
+// Remember what was open and where the reader was, so a reload returns to the same place.
+// Kept for this browser tab only (sessionStorage), so a fresh visit still starts at the top.
+const READ_KEY = "vv-reading";
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function detailsKey(d) {
+  const row = d.closest('[id^="row-t-"]');
+  if (!row) return d.id ? d.id : null;
+  if (d === row) return row.id;
+  return `${row.id}:${[...row.querySelectorAll("details")].indexOf(d)}`;
+}
+function saveReading() {
+  try {
+    const open = [...document.querySelectorAll("details[open]")].map(detailsKey).filter(Boolean);
+    sessionStorage.setItem(READ_KEY, JSON.stringify({ open, y: Math.round(window.scrollY) }));
+  } catch (e) { /* storage unavailable: nothing is remembered */ }
+}
+function restoreReading() {
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(READ_KEY) || "null"); } catch (e) { saved = null; }
+  if (!saved) return;
+  (saved.open || []).forEach((key) => {
+    const [rowId, idx] = String(key).split(":");
+    const row = document.getElementById(rowId);
+    if (!row) return;
+    const d = idx === undefined ? row : row.querySelectorAll("details")[Number(idx)];
+    if (d) d.open = true;
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, saved.y || 0)));
+}
+function trackReading() {
+  document.addEventListener("toggle", saveReading, true);
+  let t;
+  window.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(saveReading, 200); }, { passive: true });
+  window.addEventListener("pagehide", saveReading);
 }
 
 init();
