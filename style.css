@@ -335,3 +335,11 @@ footer .author { color: var(--ink); }
 .writeup-text { padding-left: 40px; padding-right: 40px; }
 @media (max-width: 760px) { .writeup-text { padding-left: 16px; padding-right: 16px; } }
 @media (max-width: 480px) { .writeup-text { padding-left: 6px; padding-right: 6px; } }
+
+/* Quarterly check-ins: a list of expandable reports, closed off with a rule at the bottom */
+#checkin-list .checkin:first-child { margin-top: 0; }
+#checkin-list .checkin:last-child { border-bottom: 1px solid var(--t-rule); }
+.checkin > summary { color: var(--t-text); font-size: 16px; }
+.checkin > summary:hover { color: var(--t-text); opacity: 0.8; }
+.reading .checkin { max-width: none; margin-top: 0; }
+.reading .checkin > summary { font-size: 16px; padding: 0; }
