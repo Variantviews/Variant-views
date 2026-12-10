@@ -2,7 +2,7 @@
   "inception": "2026-11-02",
   "as_of": "2026-12-10",
   "live": false,
-  "updated_at": "2026-12-10 18:04",
+  "updated_at": "2026-12-10 18:32",
   "portfolio_return_pct": -3.72,
   "portfolio_day_return_pct": -2.25,
   "benchmarks": {
@@ -24,7 +24,7 @@
       "current_weight": 11.23,
       "return_pct": -9.93,
       "contribution_pp": -1.19,
-      "day_return_pct": -1.62
+      "day_return_pct": -1.61
     },
     {
       "thesis": "GLP-1",
@@ -373,11 +373,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.8003,
+      "value_pct": 0.8004,
       "current_weight": 0.83,
-      "return_pct": 0.04,
+      "return_pct": 0.05,
       "contribution_pp": 0.0,
-      "day_return_pct": 0.16,
+      "day_return_pct": 0.17,
       "data_missing": false
     },
     {
@@ -389,9 +389,9 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.6839,
+      "value_pct": 0.684,
       "current_weight": 0.71,
-      "return_pct": -14.51,
+      "return_pct": -14.5,
       "contribution_pp": -0.12,
       "day_return_pct": -0.52,
       "data_missing": false
@@ -407,7 +407,7 @@
       "cost_pct": 0.8,
       "value_pct": 0.672,
       "current_weight": 0.7,
-      "return_pct": -16.01,
+      "return_pct": -16.0,
       "contribution_pp": -0.13,
       "day_return_pct": 1.04,
       "data_missing": false
@@ -437,11 +437,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.7102,
+      "value_pct": 0.7104,
       "current_weight": 0.74,
-      "return_pct": -11.22,
+      "return_pct": -11.2,
       "contribution_pp": -0.09,
-      "day_return_pct": -1.36,
+      "day_return_pct": -1.33,
       "data_missing": false
     },
     {
@@ -521,7 +521,7 @@
       "current_weight": 0.71,
       "return_pct": -14.26,
       "contribution_pp": -0.11,
-      "day_return_pct": 0.76,
+      "day_return_pct": 0.77,
       "data_missing": false
     },
     {
@@ -677,11 +677,11 @@
       "bought": "2026-11-27",
       "sold": null,
       "cost_pct": 1.1112,
-      "value_pct": 1.1547,
+      "value_pct": 1.1548,
       "current_weight": 1.2,
-      "return_pct": 3.91,
+      "return_pct": 3.92,
       "contribution_pp": 0.04,
-      "day_return_pct": -0.42,
+      "day_return_pct": -0.41,
       "data_missing": false
     },
     {
