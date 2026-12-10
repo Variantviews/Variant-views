@@ -11,6 +11,12 @@ on:
 permissions:
   contents: write
 
+# Cloudflare now starts this workflow every 2 hours; GitHub's own schedule stays as a backup.
+# If two runs start at once, the second waits for the first to finish instead of clashing.
+concurrency:
+  group: update-portfolio
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
