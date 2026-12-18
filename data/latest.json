@@ -2,9 +2,9 @@
   "inception": "2026-11-02",
   "as_of": "2026-12-17",
   "live": false,
-  "updated_at": "2026-12-18 03:09",
-  "portfolio_return_pct": -1.3,
-  "portfolio_day_return_pct": 3.09,
+  "updated_at": "2026-12-18 04:16",
+  "portfolio_return_pct": -1.31,
+  "portfolio_day_return_pct": 2.99,
   "benchmarks": {
     "SPY": -4.38,
     "QQQ": -2.01
@@ -21,18 +21,18 @@
     {
       "thesis": "Automation",
       "target_weight": 12.0,
-      "current_weight": 11.45,
-      "return_pct": -5.84,
-      "contribution_pp": -0.7,
-      "day_return_pct": 4.21
+      "current_weight": 11.48,
+      "return_pct": -5.58,
+      "contribution_pp": -0.67,
+      "day_return_pct": 3.8
     },
     {
       "thesis": "GLP-1",
       "target_weight": 15.0,
       "current_weight": 14.54,
-      "return_pct": -4.31,
+      "return_pct": -4.37,
       "contribution_pp": -0.65,
-      "day_return_pct": 0.9
+      "day_return_pct": 0.76
     },
     {
       "thesis": "META",
@@ -53,10 +53,10 @@
     {
       "thesis": "Reinsurance",
       "target_weight": 6.0,
-      "current_weight": 5.59,
-      "return_pct": -7.97,
-      "contribution_pp": -0.48,
-      "day_return_pct": -0.75
+      "current_weight": 5.57,
+      "return_pct": -8.39,
+      "contribution_pp": -0.5,
+      "day_return_pct": -1.21
     },
     {
       "thesis": "TSMC",
@@ -245,11 +245,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 2.1762,
-      "current_weight": 2.21,
-      "return_pct": -27.46,
-      "contribution_pp": -0.82,
-      "day_return_pct": 0.54,
+      "value_pct": 2.1681,
+      "current_weight": 2.2,
+      "return_pct": -27.73,
+      "contribution_pp": -0.83,
+      "day_return_pct": -0.37,
       "data_missing": false
     },
     {
@@ -437,11 +437,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.7799,
-      "current_weight": 0.79,
-      "return_pct": -2.52,
-      "contribution_pp": -0.02,
-      "day_return_pct": 12.04,
+      "value_pct": 0.8056,
+      "current_weight": 0.82,
+      "return_pct": 0.7,
+      "contribution_pp": 0.01,
+      "day_return_pct": 3.3,
       "data_missing": false
     },
     {
@@ -501,11 +501,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.6449,
-      "current_weight": 0.65,
-      "return_pct": -19.39,
-      "contribution_pp": -0.16,
-      "day_return_pct": -2.39,
+      "value_pct": 0.6524,
+      "current_weight": 0.66,
+      "return_pct": -18.45,
+      "contribution_pp": -0.15,
+      "day_return_pct": 1.17,
       "data_missing": false
     },
     {
@@ -613,11 +613,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.9403,
-      "current_weight": 1.97,
-      "return_pct": -2.98,
-      "contribution_pp": -0.06,
-      "day_return_pct": 0.01,
+      "value_pct": 1.915,
+      "current_weight": 1.94,
+      "return_pct": -4.25,
+      "contribution_pp": -0.08,
+      "day_return_pct": -1.3,
       "data_missing": false
     },
     {
@@ -661,11 +661,11 @@
       "bought": "2026-11-27",
       "sold": null,
       "cost_pct": 1.1112,
-      "value_pct": 1.0735,
+      "value_pct": 1.071,
       "current_weight": 1.09,
-      "return_pct": -3.4,
+      "return_pct": -3.62,
       "contribution_pp": -0.04,
-      "day_return_pct": 0.42,
+      "day_return_pct": -0.23,
       "data_missing": false
     },
     {
