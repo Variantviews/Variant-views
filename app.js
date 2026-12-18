@@ -571,21 +571,6 @@ async function init() {
   });
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 
-  // Light/dark toggle: remembers the visitor's choice; otherwise follows their device setting
-  const themeBtn = $("#theme-btn");
-  const currentTheme = () => document.documentElement.dataset.theme ||
-    (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-  const labelTheme = () => themeBtn.setAttribute("aria-label", currentTheme() === "dark" ? "Switch to light mode" : "Switch to dark mode");
-  labelTheme();
-  themeBtn.addEventListener("click", () => {
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("vv-theme", next); } catch (e) { /* storage unavailable: choice lasts for this visit */ }
-    labelTheme();
-    drawChart(perf);
-  });
-  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { labelTheme(); drawChart(perf); });
-
   let timer;
   window.addEventListener("resize", () => {
     clearTimeout(timer);
