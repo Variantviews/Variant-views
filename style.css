@@ -1,70 +1,31 @@
-/* Reading surfaces (light) */
+/* Colours */
 :root {
-  /* Dark mode: soft neutral grey, similar to Discord's dark theme */
-  --t-bg: #313338;
-  --t-raised: #3A3C42;
-  --t-rule: #45474E;
-  --t-text: #E3E5E8;
-  --t-muted: #A3A8B0;
-  --up: #2FBF86;
-  --down: #F8868F;
-  --spy: #A9BAD4;
-  --qqq: #E3B65A;
+  /* Very pale pastel blue */
+  --t-bg: #EDF2F9;
+  --t-raised: #E1E8F3;
+  --t-rule: #CCD6E4;
+  --t-text: #16202C;
+  --t-muted: #4F5D70;
+  --up: #0E6E48;
+  --down: #B3333C;
+  --spy: #7A879B;
+  --qqq: #A8761A;
 
   --paper: var(--t-bg);
   --ink: var(--t-text);
   --muted: var(--t-muted);
   --rule: var(--t-rule);
-  --link: #8DB0FF;
+  --link: #2B57B8;
   --up-ink: var(--up);
   --down-ink: var(--down);
 
-  --brand-text: #D3D6DB;
-  --brand-green: #27A874;
-  --brand-weight: 395;
+  --brand-text: #16202C;
+  --brand-green: #0E6E48;
+  --brand-weight: 430;
   --cond: 72%;
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  color-scheme: dark;
-}
-
-/* Light mode: very pale pastel blue.
-   Used when the visitor picks light with the toggle, or when their device is set to light and they haven't picked. */
-:root[data-theme="light"] {
-    --t-bg: #EDF2F9;
-    --t-raised: #E1E8F3;
-    --t-rule: #CCD6E4;
-    --t-text: #16202C;
-    --t-muted: #4F5D70;
-    --up: #0E6E48;
-    --down: #B3333C;
-    --spy: #7A879B;
-    --qqq: #A8761A;
-    --link: #2B57B8;
-    --brand-text: #16202C;
-    --brand-green: #0E6E48;
-    --brand-weight: 430;
-    color-scheme: light;
-  }
-:root[data-theme="light"] .terminal :focus-visible { outline-color: #2B57B8; }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --t-bg: #EDF2F9;
-    --t-raised: #E1E8F3;
-    --t-rule: #CCD6E4;
-    --t-text: #16202C;
-    --t-muted: #4F5D70;
-    --up: #0E6E48;
-    --down: #B3333C;
-    --spy: #7A879B;
-    --qqq: #A8761A;
-    --link: #2B57B8;
-    --brand-text: #16202C;
-    --brand-green: #0E6E48;
-    --brand-weight: 430;
-    color-scheme: light;
-  }
-  :root:not([data-theme="dark"]) .terminal :focus-visible { outline-color: #2B57B8; }
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -76,7 +37,7 @@ body {
 }
 a { color: var(--link); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-.terminal :focus-visible { outline-color: #8DB0FF; }
+.terminal :focus-visible { outline-color: #2B57B8; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 .num { font-variant-numeric: tabular-nums; }
 .skip { position: absolute; left: -9999px; }
@@ -85,21 +46,6 @@ a { color: var(--link); }
 /* Header */
 .top { border-bottom: 1px solid var(--t-rule); }
 .top-row { position: relative; display: flex; justify-content: center; align-items: center; padding-top: 16px; padding-bottom: 16px; }
-.theme-btn {
-  position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
-  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--t-rule); border-radius: 50%; background: transparent; color: var(--t-muted); cursor: pointer;
-}
-.theme-btn:hover { color: var(--t-text); background: var(--t-raised); }
-.theme-btn svg { width: 20px; height: 20px; }
-.theme-btn .i-sun { display: none; }
-:root[data-theme="light"] .theme-btn .i-sun { display: block; }
-:root[data-theme="light"] .theme-btn .i-moon { display: none; }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .theme-btn .i-sun { display: block; }
-  :root:not([data-theme="dark"]) .theme-btn .i-moon { display: none; }
-}
-@media (max-width: 480px) { .theme-btn { right: 12px; width: 40px; height: 40px; } }
 .brand { display: inline-flex; align-items: center; gap: 0.5em; font-size: 24px; color: var(--brand-text); text-decoration: none; min-height: 44px; }
 .brand-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .brand-lockup { display: inline-flex; align-items: center; }
