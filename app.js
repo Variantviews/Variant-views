@@ -338,6 +338,16 @@ function setupHeatTip(theses) {
 }
 
 // ---- Theses table ----------------------------------------------------------------
+// TLDR: always visible, between the holdings table and the write-up. From "tldr" in content/theses.json:
+// a list of lines, each { "label": "Ads", "text": "..." }; the label is left out for single-line theses
+function tldr(t, content) {
+  const c = (content && content[t.name]) || {};
+  const lines = (c.tldr || []).map((x) => (typeof x === "string" ? { text: x } : x)).filter((x) => x && x.text);
+  if (!lines.length) return "";
+  return `<div class="tldr">${lines.map((x) =>
+    `<p>${x.label ? `<span class="tldr-label">${esc(x.label)}</span>: ` : ""}${esc(x.text)}</p>`).join("")}</div>`;
+}
+
 function writeup(t, content) {
   const c = (content && content[t.name]) || {};
   const paras = String(c.summary || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -482,6 +492,7 @@ function renderBook(theses, content) {
       <div class="row-body">
         <p class="row-figs num"><span>Starting weight:<b>${weight0(t.weight)}</b></span></p>
         ${table}
+        ${tldr(t, content)}
         ${writeup(t, content)}
         ${changesSection(t, content)}
       </div>
