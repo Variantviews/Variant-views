@@ -339,7 +339,7 @@ function setupHeatTip(theses) {
 
 // ---- Theses table ----------------------------------------------------------------
 // TLDR: from "tldr" in content/theses.json, a list of { "label": "Ads", "text": "..." } (label optional).
-// Always visible at the top of an opened thesis. Each step is kept whole, so lines only break after an arrow.
+// Shown under the heading "The idea" at the top of an opened thesis. Each step is kept whole, so lines only break after an arrow.
 function tldr(t, content) {
   const c = (content && content[t.name]) || {};
   const lines = (c.tldr || []).map((x) => (typeof x === "string" ? { text: x } : x)).filter((x) => x && x.text);
@@ -347,8 +347,8 @@ function tldr(t, content) {
   const labelled = lines.some((x) => x.label);
   const chain = (text) => text.split(/\s*\u2192\s*/).map((step, i, all) =>
     `<span class="tldr-step">${esc(step)}${i < all.length - 1 ? '&nbsp;<span class="tldr-arrow">\u2192</span>' : ""}</span>`).join(" ");
-  return `<div class="tldr${labelled ? " labelled" : ""}">${lines.map((x) =>
-    `${labelled ? `<span class="tldr-label-cell">${x.label ? `<span class="tldr-label">${esc(x.label)}</span>:` : ""}</span>` : ""}<span class="tldr-chain">${chain(x.text)}</span>`).join("")}</div>`;
+  return `<div class="idea"><h3 class="idea-h">The idea</h3><div class="tldr${labelled ? " labelled" : ""}">${lines.map((x) =>
+    `${labelled ? `<span class="tldr-label-cell">${x.label ? `<span class="tldr-label">${esc(x.label)}</span>:` : ""}</span>` : ""}<span class="tldr-chain">${chain(x.text)}</span>`).join("")}</div></div>`;
 }
 
 function writeup(t, content) {
