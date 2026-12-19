@@ -195,8 +195,10 @@ a { color: var(--link); }
 .change + .change { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--t-rule); }
 .change .table-wrap { margin: 8px 0 4px; }
 .bought-line { font-size: 14px; color: var(--t-muted); }
-/* TLDR: first thing in an opened thesis, above the starting weight */
-.tldr { display: block; margin: 2px 0 16px; font-family: var(--serif); font-optical-sizing: auto; font-size: 17px; line-height: 1.6; color: var(--t-text); }
+/* "The idea" (TLDR): first section of an opened thesis, above the starting weight */
+.idea { margin: 0 0 14px; padding-bottom: 16px; border-bottom: 1px solid var(--t-rule); }
+.idea-h { margin: 0; display: flex; align-items: center; min-height: 40px; font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--t-text); }
+.tldr { display: block; margin: 0; font-family: var(--serif); font-optical-sizing: auto; font-size: 17px; line-height: 1.6; color: var(--t-text); }
 .tldr.labelled { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
 .tldr-label { font-weight: 700; color: var(--t-text); text-decoration: underline; text-underline-offset: 3px; }
 .tldr-step { white-space: nowrap; }
