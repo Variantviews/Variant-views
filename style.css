@@ -195,6 +195,19 @@ a { color: var(--link); }
 .change + .change { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--t-rule); }
 .change .table-wrap { margin: 8px 0 4px; }
 .bought-line { font-size: 14px; color: var(--t-muted); }
+/* TLDR: first thing in an opened thesis, above the starting weight */
+.tldr { display: block; margin: 2px 0 16px; font-family: var(--serif); font-optical-sizing: auto; font-size: 17px; line-height: 1.6; color: var(--t-text); }
+.tldr.labelled { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
+.tldr-label { font-weight: 700; color: var(--t-text); text-decoration: underline; text-underline-offset: 3px; }
+.tldr-step { white-space: nowrap; }
+.tldr-arrow { font-family: var(--font); font-weight: 800; color: var(--t-text); -webkit-text-stroke: 0.4px currentColor; }
+@media (max-width: 480px) {
+  .tldr { font-size: 15.5px; }
+  .tldr.labelled { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .tldr-label-cell { margin-top: 8px; }
+  .tldr-label-cell:first-child { margin-top: 0; }
+  .tldr-step { white-space: normal; }
+}
 .writeup { margin-top: 14px; border-top: 1px solid var(--t-rule); }
 .writeup > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
@@ -204,25 +217,6 @@ a { color: var(--link); }
 .writeup > summary .chev { width: 8px; height: 8px; }
 .writeup[open] > summary .chev { transform: rotate(-135deg) translate(-2px, -2px); }
 .writeup-text { max-width: none; padding-bottom: 6px; }
-
-/* TLDR inside the "Write-up" bar: visible whether the write-up is open or closed */
-.writeup.has-tldr > summary { display: block; padding-bottom: 14px; }
-.writeup-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.tldr { display: block; padding: 0 40px; font-size: 15px; font-weight: 400; line-height: 1.6; color: var(--t-text); }
-.tldr.labelled { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
-.tldr-label { font-weight: 600; color: var(--t-muted); text-decoration: underline; text-underline-offset: 3px; }
-.tldr-label-cell { color: var(--t-text); }
-.tldr-step { white-space: nowrap; }
-.tldr-arrow { color: var(--t-muted); }
-.writeup.has-tldr[open] > summary { padding-bottom: 18px; }
-@media (max-width: 760px) { .tldr { padding: 0 16px; } }
-@media (max-width: 480px) {
-  .tldr { font-size: 14px; padding: 0 6px; }
-  .tldr.labelled { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .tldr-label-cell { margin-top: 8px; }
-  .tldr-label-cell:first-child { margin-top: 0; }
-  .tldr-step { white-space: normal; }
-}
 .writeup-text p { margin: 0 0 12px; font-size: 16.5px; line-height: 1.65; color: var(--t-text); }
 .writeup-text .placeholder { color: var(--t-muted); }
 .writeup .milestones { list-style: none; padding: 0; margin: 8px 0 0; }
