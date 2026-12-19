@@ -339,16 +339,16 @@ function setupHeatTip(theses) {
 
 // ---- Theses table ----------------------------------------------------------------
 // TLDR: from "tldr" in content/theses.json, a list of { "label": "Ads", "text": "..." } (label optional).
-// Shown inside the "Write-up" bar, so it stays visible when the write-up is closed. Each step is kept
-// whole, so lines only break after an arrow.
-function tldr(c) {
+// Always visible at the top of an opened thesis. Each step is kept whole, so lines only break after an arrow.
+function tldr(t, content) {
+  const c = (content && content[t.name]) || {};
   const lines = (c.tldr || []).map((x) => (typeof x === "string" ? { text: x } : x)).filter((x) => x && x.text);
   if (!lines.length) return "";
   const labelled = lines.some((x) => x.label);
   const chain = (text) => text.split(/\s*\u2192\s*/).map((step, i, all) =>
     `<span class="tldr-step">${esc(step)}${i < all.length - 1 ? '&nbsp;<span class="tldr-arrow">\u2192</span>' : ""}</span>`).join(" ");
-  return `<span class="tldr${labelled ? " labelled" : ""}">${lines.map((x) =>
-    `${labelled ? `<span class="tldr-label-cell">${x.label ? `<span class="tldr-label">${esc(x.label)}</span>:` : ""}</span>` : ""}<span class="tldr-chain">${chain(x.text)}</span>`).join("")}</span>`;
+  return `<div class="tldr${labelled ? " labelled" : ""}">${lines.map((x) =>
+    `${labelled ? `<span class="tldr-label-cell">${x.label ? `<span class="tldr-label">${esc(x.label)}</span>:` : ""}</span>` : ""}<span class="tldr-chain">${chain(x.text)}</span>`).join("")}</div>`;
 }
 
 function writeup(t, content) {
@@ -368,11 +368,7 @@ function writeup(t, content) {
           return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</li>`;
         }).join("")}</ol></details>`
     : "";
-  const short = tldr(c);
-  const head = short
-    ? `<summary><span class="writeup-head">Write-up<span class="chev" aria-hidden="true"></span></span>${short}</summary>`
-    : `<summary>Write-up<span class="chev" aria-hidden="true"></span></summary>`;
-  return `<details class="writeup${short ? " has-tldr" : ""}">${head}
+  return `<details class="writeup"><summary>Write-up<span class="chev" aria-hidden="true"></span></summary>
     <div class="writeup-text">${text}${milestones}${sources}</div></details>`;
 }
 
@@ -497,6 +493,7 @@ function renderBook(theses, content) {
         <span class="chev" aria-hidden="true"></span>
       </summary>
       <div class="row-body">
+        ${tldr(t, content)}
         <p class="row-figs num"><span>Starting weight:<b>${weight0(t.weight)}</b></span></p>
         ${table}
         ${writeup(t, content)}
