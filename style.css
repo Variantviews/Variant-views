@@ -195,6 +195,12 @@ a { color: var(--link); }
 .change + .change { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--t-rule); }
 .change .table-wrap { margin: 8px 0 4px; }
 .bought-line { font-size: 14px; color: var(--t-muted); }
+/* TLDR: short summary lines between the holdings table and the write-up */
+.tldr { margin: 14px 0 0; }
+.tldr p { margin: 0 0 6px; font-size: 15px; line-height: 1.5; color: var(--t-text); text-align: left; }
+.tldr p:last-child { margin-bottom: 0; }
+.tldr-label { font-weight: 600; color: var(--t-muted); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) { .tldr p { font-size: 14px; } }
 .writeup { margin-top: 14px; border-top: 1px solid var(--t-rule); }
 .writeup > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
