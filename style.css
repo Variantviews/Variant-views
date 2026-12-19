@@ -201,14 +201,12 @@ a { color: var(--link); }
 .tldr { display: block; margin: 0; font-family: var(--serif); font-optical-sizing: auto; font-size: 17px; line-height: 1.6; color: var(--t-text); }
 .tldr.labelled { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
 .tldr-label { font-weight: 700; color: var(--t-text); text-decoration: underline; text-underline-offset: 3px; }
-.tldr-step { white-space: nowrap; }
 .tldr-arrow { font-family: var(--font); font-weight: 800; color: var(--t-text); -webkit-text-stroke: 0.4px currentColor; }
 @media (max-width: 480px) {
   .tldr { font-size: 15.5px; }
   .tldr.labelled { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .tldr-label-cell { margin-top: 8px; }
   .tldr-label-cell:first-child { margin-top: 0; }
-  .tldr-step { white-space: normal; }
 }
 .writeup { margin-top: 14px; border-top: 1px solid var(--t-rule); }
 .writeup > summary {
