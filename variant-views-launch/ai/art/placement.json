@@ -1,0 +1,70 @@
+{
+ "design": {
+  "file": "design.svg",
+  "district_plot": [
+   30,
+   30,
+   440,
+   370
+  ],
+  "floor_scale_on_landscape": 0.367,
+  "zoom_box": [
+   119.46,
+   214.69,
+   505.185,
+   315.741
+  ],
+  "transform": "matrix(0.316 0 0 0.316 119.46 214.69)"
+ },
+ "manufacturing": {
+  "file": "manufacturing.svg",
+  "district_plot": [
+   30,
+   485,
+   775,
+   545
+  ],
+  "floor_scale_on_landscape": 0.562,
+  "zoom_box": [
+   32.689,
+   449.306,
+   835.652,
+   522.283
+  ],
+  "transform": "matrix(0.522 0 0 0.522 32.689 449.306)"
+ },
+ "datacentres": {
+  "file": "datacentres.svg",
+  "district_plot": [
+   550,
+   30,
+   470,
+   370
+  ],
+  "floor_scale_on_landscape": 0.37,
+  "zoom_box": [
+   613.476,
+   196.787,
+   550.677,
+   344.173
+  ],
+  "transform": "matrix(0.344 0 0 0.344 613.476 196.787)"
+ },
+ "aicloud": {
+  "file": "aicloud.svg",
+  "district_plot": [
+   1095,
+   30,
+   395,
+   370
+  ],
+  "note": "an exact zoom of the landscape district",
+  "zoom_box": [
+   904.153,
+   -2.194,
+   875.294,
+   547.059
+  ],
+  "transform": "matrix(0.5471 0 0 0.5471 904.153 -2.194)"
+ }
+}
