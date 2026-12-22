@@ -302,3 +302,17 @@ footer .author { color: var(--ink); }
 .checkin > summary:hover { color: var(--t-text); opacity: 0.8; }
 .reading .checkin { max-width: none; margin-top: 0; }
 .reading .checkin > summary { font-size: 16px; padding: 0; }
+
+/* The AI link beside the logo: thin plain text, underlined on hover. It leads to the AI page (ai/), which has the same
+   rules in its own ai/css/page.css. */
+.brand-row { position: relative; display: inline-flex; align-items: center; }
+.ai-btn {
+  /* a plain text link, thin and quiet, as site navigation usually is; underlined on hover */
+  position: absolute; right: 100%; margin-right: 22px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
+  font-family: var(--font, "Archivo", "Helvetica Neue", Arial, sans-serif); font-weight: 300; font-size: 17px; font-stretch: 100%; letter-spacing: 0.08em;
+  color: var(--brand-text, #16202C); text-decoration: none; background: none; border: 0;
+  text-underline-offset: 5px; text-decoration-thickness: 1px;
+}
+.ai-btn:hover, .ai-btn:focus-visible { text-decoration: underline; }
+@media (max-width: 480px) { .ai-btn { margin-right: 14px; font-size: 15px; } }
