@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the AI Trade | Variant Views</title>
+<meta name="description" content="An interactive map of the AI supply chain: who designs and makes the chips, who builds and powers the data centres, and who sells AI to everyone else.">
+<!-- What shows when a link to the page is shared (LinkedIn, messages); the picture is made by tools/make_preview.py -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Variant Views">
+<meta property="og:title" content="Inside the AI Trade">
+<meta property="og:description" content="An interactive map of the AI supply chain: who designs and makes the chips, who builds and powers the data centres, and who sells AI to everyone else.">
+<meta property="og:url" content="https://variantviews.com/ai/">
+<meta property="og:image" content="https://variantviews.com/ai/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An illustrated island showing the six districts of the AI supply chain">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css" data-build="site">
+<link rel="stylesheet" href="art/art.css">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body class="ait is-panel-closed">
+
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand-wrap">
+      <div class="brand-row">
+        <a class="ai-btn" href="./" aria-current="page">Inside the AI Trade</a>
+        <a class="brand" href="../" aria-label="Variant Views home">
+          <svg class="brand-mark" viewBox="0 0 50.7 16" aria-hidden="true">
+            <polygon class="bm-d" points="8,2.25 12,8 8,13.75 4,8"/>
+            <polygon class="bm-d" points="18.4,2.25 22.4,8 18.4,13.75 14.4,8"/>
+            <polygon class="bm-d" points="28.8,2.25 32.8,8 28.8,13.75 24.8,8"/>
+            <polygon class="bm-g" points="40.57,4 40.57,12 34.82,8"/>
+            <polygon class="bm-g" points="41.33,4 41.33,12 47.08,8"/>
+          </svg>
+          <span class="brand-lockup">
+            <span class="brand-word" aria-hidden="true"><svg class="brand-v brand-v1" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 50,100 100,0"/></svg>ARIANT<span class="brand-space"></span><svg class="brand-v brand-v2" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 50,100 100,0"/></svg>IEWS</span>
+          </span>
+        </a>
+      </div>
+      <p class="tagline">Ideas on how the world is changing</p>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="ait-app">
+  <h1 class="ait-title">Inside the AI Trade</h1>
+
+  <div class="ait-bar" role="toolbar" aria-label="Map controls">
+    <button type="button" class="ait-btn" id="btn-search" aria-label="Search companies" aria-expanded="false" aria-controls="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <span class="t">Search</span>
+    </button>
+    <button type="button" class="ait-btn" id="btn-lines" aria-pressed="true" aria-label="Arrows">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="17" r="2.2"/><circle cx="19" cy="7" r="2.2"/><path d="M7 15.5C10 9 14 13 17 8.5"/></svg>
+      <span class="t">Arrows</span><span class="ait-switch" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="ait-btn" id="btn-follow" aria-pressed="false" aria-label="Follow a chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="8" rx="1.5"/><path d="M10 4v2M14 4v2M10 18v2M14 18v2M4 10h2M4 14h2M18 10h2M18 14h2"/></svg>
+      <span class="t">Follow a chip</span>
+    </button>
+    <span class="grow"></span>
+    <button type="button" class="ait-btn" id="btn-about" aria-label="About">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.2M12 7.7v.1"/></svg>
+      <span class="t">About</span>
+    </button>
+  </div>
+
+  <div class="ait-search" id="search-box" hidden></div>
+
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+
+  <div class="ait-body" id="map-view">
+    <section class="ait-stage" id="stage" aria-label="Map">
+      <div class="ait-viewport" id="viewport">
+        <p class="ait-loading" id="loading">Loading the map…</p>
+        <div class="ait-art"><div class="ait-world" id="world"></div></div>
+        <svg class="ait-lines" id="lines" aria-hidden="true"></svg>
+        <div class="ait-labels" id="labels"></div>
+      </div>
+      <button type="button" class="ait-back" id="btn-back" hidden aria-label="Back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span>
+      </button>
+      <button type="button" class="ait-reset" id="btn-reset" aria-label="Reset view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Reset view</span>
+      </button>
+      <button type="button" class="ait-cclose" id="closeup-close" hidden aria-label="Close this close-up">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="ait-tour" id="tour" hidden role="dialog" aria-modal="false" aria-labelledby="tour-title"></div>
+      <p class="ait-stage-msg" id="stage-msg">Loading the map…</p>
+    </section>
+
+    <aside class="ait-panel" id="panel" aria-label="Details" data-sheet="peek">
+      <button type="button" class="ait-expand" id="panel-expand" aria-expanded="false" aria-label="Show the whole card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ex-open" d="M6 9l6 6 6-6"/><path class="ex-shut" d="M6 15l6-6 6 6"/></svg>
+      </button>
+      <button type="button" class="ait-close" id="panel-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="ait-sheet-bar" id="sheet-bar">
+        <span class="ait-sheet-title" id="sheet-title"></span>
+        <button type="button" class="ait-sheet-btn" id="sheet-toggle" aria-label="Show more">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        </button>
+      </div>
+      <div class="ait-panel-scroll" id="panel-body" tabindex="-1"></div>
+    </aside>
+  </div>
+
+  <p class="ait-note" id="scene-note" hidden><b>About this scene.</b> <span id="scene-note-text"></span></p>
+
+
+</main>
+
+<footer id="about">
+  <div class="wrap">
+    <p class="author">Written by Kai Nechtelberger, MSc Finance at the London School of Economics and Political Science. Feel free to reach out on my <a href="https://www.linkedin.com/in/kai-nechtelberger/" rel="noopener">LinkedIn</a>.</p>
+    <p>Personal research for educational purposes. Not investment advice and not an offer of any investment product.</p>
+  </div>
+</footer>
+
+<dialog class="ait-intro" id="intro" aria-labelledby="intro-title"></dialog>
+<div class="ait-gltip" id="gl-tip" role="tooltip" hidden></div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/overlay.js"></script>
+<script src="js/chip.js"></script>
+<script src="js/backdrop.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/search.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/follow.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

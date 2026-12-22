@@ -1,0 +1,798 @@
+/* Variant Views: the AI trade page.
+   Loaded after the site's style.css and the artwork's art.css. Light mode only.
+   The page keeps its own colour names (--ait-*) so it never changes the rest of the site. */
+
+.ait {
+  --ait-bg: #EDF2F9;        /* the site's page colour */
+  --ait-raised: #E1E8F3;
+  --ait-surface: #F7F9FC;   /* panel and controls, a step lighter than the page */
+  --ait-white: #FFFFFF;
+  --ait-rule: #CCD6E4;
+  --ait-rule-strong: #A9B7CA;
+  --ait-ink: #16202C;
+  --ait-muted: #4F5D70;
+  --ait-link: #2B57B8;
+  --ait-on: #0E6E48;        /* the brand green, for switches that are on */
+  --ait-font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ait-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --ait-cond: 72%;
+  --ait-radius: 10px;
+
+  /* District colours: the artwork's base tones for marks, and darker inks for text on light ground */
+  --d-design: #9D5CFF;        --d-design-ink: #4A1FA3;
+  --d-manufacturing: #FFB41F; --d-manufacturing-ink: #8A5200;
+  --d-datacentres: #3F7CFF;   --d-datacentres-ink: #15339E;
+  --d-power: #FF6A3D;         --d-power-ink: #A82E10;
+  --d-aicloud: #14C8DD;       --d-aicloud-ink: #05647A;
+  --d-users: #FF4DA6;         --d-users-ink: #9E145A;
+
+  /* Layout */
+  --card-w: clamp(380px, 34.4%, 516px);
+  --stage-h: clamp(520px, calc(100svh - 150px), 1200px);
+}
+.ait [data-d="design"]        { --dc: var(--d-design);        --dci: var(--d-design-ink); }
+.ait [data-d="manufacturing"] { --dc: var(--d-manufacturing); --dci: var(--d-manufacturing-ink); }
+.ait [data-d="datacentres"]   { --dc: var(--d-datacentres);   --dci: var(--d-datacentres-ink); }
+.ait [data-d="power"]         { --dc: var(--d-power);         --dci: var(--d-power-ink); }
+.ait [data-d="aicloud"]       { --dc: var(--d-aicloud);       --dci: var(--d-aicloud-ink); }
+.ait [data-d="users"]         { --dc: var(--d-users);         --dci: var(--d-users-ink); }
+
+.vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:where(.ait) button { font: inherit; color: inherit; }   /* :where keeps this weaker than any button's own class */
+.ait [hidden] { display: none !important; }
+
+/* ---------- Light mode only, as decided for the site: this page pins the site's light colours for itself, so it stays
+   light even where style.css still has its dark mode (the project copy of 18 December does). */
+:root, :root[data-theme] {
+  color-scheme: light;
+  --t-bg: #EDF2F9; --t-raised: #E1E8F3; --t-rule: #CCD6E4; --t-text: #16202C; --t-muted: #4F5D70;
+  --paper: var(--t-bg); --ink: var(--t-text); --muted: var(--t-muted); --rule: var(--t-rule);
+  --link: #2B57B8; --brand-text: #16202C; --brand-green: #0E6E48; --brand-weight: 430;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :root:not([data-theme="light"]) { color-scheme: light; --t-bg: #EDF2F9; --t-raised: #E1E8F3; --t-rule: #CCD6E4; --t-text: #16202C; --t-muted: #4F5D70; --link: #2B57B8; --brand-text: #16202C; --brand-green: #0E6E48; --brand-weight: 430; }
+}
+body.ait { background: var(--ait-bg); color: var(--ait-ink); }
+
+/* ---------- Site header: the AI button beside the logo (moves into the site's style.css at launch) */
+.brand-row { position: relative; display: inline-flex; align-items: center; }
+.ai-btn {
+  /* a small dark pill with an arrow, clearly a button; green on hover. Its reach is 44 pixels tall (::before) */
+  position: absolute; right: 100%; margin-right: 22px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 14px; border-radius: 999px;
+  background: var(--brand-text, #16202C); color: #FFFFFF; box-shadow: 0 1px 2px rgba(22, 32, 44, 0.18), 0 4px 12px rgba(22, 32, 44, 0.12);
+  font-family: var(--font, "Archivo", "Helvetica Neue", Arial, sans-serif); font-weight: 600; font-size: 14.5px; font-stretch: 100%; letter-spacing: 0.01em; line-height: 1; white-space: nowrap;
+  text-decoration: none; transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.ai-btn::before { content: ""; position: absolute; inset: -6px -4px; }
+.ai-btn::after {
+  content: ""; width: 13px; height: 13px; transition: transform 0.18s ease;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 5.5 19.5 12 13 18.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ai-btn:hover { background: var(--brand-green, #0E6E48); box-shadow: 0 1px 2px rgba(22, 32, 44, 0.18), 0 6px 16px rgba(14, 110, 72, 0.28); }
+.ai-btn:hover::after { transform: translateX(2px); }
+/* on the AI page itself: an outline, as this is where the reader already is */
+.ai-btn[aria-current="page"] { padding: 0 14px; background: transparent; color: var(--brand-text, #16202C); box-shadow: inset 0 0 0 1.5px var(--brand-text, #16202C); }
+.ai-btn[aria-current="page"]::after { display: none; }
+@media (max-width: 860px) {
+  /* no room beside the logo: the button goes under the tagline; on the AI page itself, whose title is right below, it is left out */
+  .brand-row { display: contents; }
+  .brand-row .brand { order: 1; } .brand-wrap .tagline { order: 2; }
+  .ai-btn { order: 3; position: relative; right: auto; top: auto; transform: none; margin: 10px 0 0; }
+  .ai-btn[aria-current="page"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ai-btn, .ai-btn::after { transition: none; } }
+
+/* ---------- The page's title, top left under the site header, in the style of the site's section headings (Philosophy) */
+.ait-title { margin: 0 0 0 -8px; padding: 14px 0 4px; font-family: var(--font); font-size: 34px; font-weight: 700; font-stretch: var(--cond, 72%); line-height: 1.15; color: var(--ait-ink); }
+@media (max-width: 760px) { .ait-title { margin-left: 0; padding: 10px 0 2px; font-size: 26px; } }
+
+/* ---------- App frame */
+.ait-app { max-width: 1680px; margin: 0 auto; padding: 0 24px 8px; }
+/* the map runs the full width of the window, so a card can sit right against the screen's edge */
+#map-view { overflow-x: clip; width: calc(100vw - var(--sbw, 0px)); margin-left: calc(50% - (100vw - var(--sbw, 0px)) / 2); }
+#map-view .ait-list { border-radius: 0; border-left: 0; border-right: 0; padding-left: max(22px, calc((100vw - 1680px) / 2 + 24px)); }
+@media (max-width: 760px) { .ait-app { padding: 0 12px 8px; } }
+
+.ait-bar { display: flex; align-items: center; gap: 6px; padding: 14px 0 6px; }
+.ait-bar .grow { flex: 1; }
+/* On laptops the buttons lie over the top of the map, as white pills like Reset view, and the map can be moved between them */
+/* Their size: half as big again in windows at least 1,000 pixels wide, where the whole row fits (--b scales every part of
+   them, --row is their height; js/core.js, A.rowH, holds the same height for what is placed below them) */
+/* --ct scales all the text on the cards (laptops) */
+:root { --b: 1; --row: 40px; --ct: 1; }
+@media (min-width: 761px) { :root { --ct: 1.2; } }
+@media (min-width: 1000px) { :root { --b: 1.5; --row: 60px; } }
+.ait-bar.is-over { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 22; gap: calc(6px * var(--b)); padding: 0; pointer-events: none; }
+.ait-bar.is-over > button { pointer-events: auto; }
+.ait-bar.is-over .ait-btn, .ait-bar.is-over .ait-back { min-height: var(--row); gap: calc(8px * var(--b)); padding: 0 calc(14px * var(--b)); border-radius: 999px; background: #FFFFFF; font-size: calc(14.5px * var(--b)); font-weight: 600; box-shadow: 0 1px 3px rgba(22, 32, 44, 0.14); }
+.ait-bar.is-over .ait-btn:hover:not(:disabled), .ait-bar.is-over .ait-back:hover { background: var(--ait-raised); }
+.ait-bar.is-over .ait-btn svg, .ait-bar.is-over .ait-back svg { width: calc(17px * var(--b)); height: calc(17px * var(--b)); }
+.ait-bar.is-over .ait-back { position: static; gap: calc(4px * var(--b)); padding-left: calc(10px * var(--b)); }
+.ait-bar.is-over .ait-switch { width: calc(30px * var(--b)); height: calc(18px * var(--b)); border-radius: calc(9px * var(--b)); }
+.ait-bar.is-over .ait-switch::after { top: calc(2px * var(--b)); left: calc(2px * var(--b)); width: calc(14px * var(--b)); height: calc(14px * var(--b)); }
+.ait-bar.is-over .ait-btn[aria-pressed="true"] .ait-switch::after { transform: translateX(calc(12px * var(--b))); }
+.ait-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--ait-rule); border-radius: 8px; background: var(--ait-surface); color: var(--ait-ink);
+  font-family: var(--ait-font); font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.ait-btn:hover:not(:disabled) { background: var(--ait-white); border-color: var(--ait-rule-strong); }
+.ait-btn:disabled { color: var(--ait-muted); opacity: 0.55; cursor: not-allowed; }
+.ait-btn svg { width: 19px; height: 19px; flex: none; }
+/* on/off switch inside toggle buttons */
+.ait-switch { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--ait-rule-strong); flex: none; transition: background 0.15s; }
+.ait-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; transition: transform 0.15s; }
+.ait-btn[aria-pressed="true"] .ait-switch { background: var(--ait-on); }
+.ait-btn[aria-pressed="true"] .ait-switch::after { transform: translateX(12px); }
+/* Map / List */
+.ait-seg { display: inline-flex; border: 1px solid var(--ait-rule); border-radius: 8px; background: var(--ait-surface); padding: 3px; gap: 2px; }
+.ait-seg button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-family: var(--ait-font); font-size: 15px; font-weight: 500; color: var(--ait-muted); }
+.ait-seg button[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; }
+.ait-seg button:hover:not([aria-pressed="true"]):not(:disabled) { color: var(--ait-ink); background: var(--ait-raised); }
+.ait-seg button:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 620px) {
+  .ait-btn .t { display: none; }            /* icons only on phones; the buttons keep their names */
+  .ait-btn { padding: 0; width: 44px; justify-content: center; }
+  .ait-btn .ait-switch { display: none; }
+  .ait-btn[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); }
+  .ait-seg button { padding: 0 12px; }
+}
+
+
+
+/* ---------- Stage and panel side by side */
+.ait-body { position: relative; height: var(--stage-h); }
+.ait-stage[hidden] { display: none !important; }
+.ait-stage {
+  /* no frame: the map is drawn on the page itself, and its art fades out at the edges */
+  position: absolute; inset: 0; overflow: hidden; border: 0; border-radius: 0;
+  background: transparent; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.ait-art {
+  /* the art fades out at the map's edges; this layer stays still while the art inside it moves and zooms */
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent), linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - var(--foot-fade, 24px)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent), linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - var(--foot-fade, 24px)), transparent);
+  mask-composite: intersect; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.ait-art > .ait-world { pointer-events: auto; }
+.ait-viewport { position: absolute; inset: 0; overflow: hidden; cursor: default; }
+.ait-viewport.is-art { cursor: grab; }
+.ait-viewport.is-dragging { cursor: grabbing; }
+.ait-world { position: absolute; inset: -25%; z-index: 0; }   /* drawn a quarter beyond each edge; see stage.js */
+.ait-viewport.is-closeup .ait-world { inset: 0; }   /* its own stacking, so labels and lines stay on top */
+.ait-world > svg.ait-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: opacity 0.26s ease, filter 0.26s ease; }
+.ait-world > svg.is-off { display: none; }
+.ait-world > svg.is-entering { opacity: 0; transition: none; }
+.ait-world > svg.is-leaving { opacity: 0; }
+/* the landscape behind a district scene: dimmed, a little less colourful, and not clickable */
+.ait-world > svg.is-behind { opacity: 0.4; filter: saturate(0.8); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .ait-world > svg.is-behind { filter: saturate(0.8) blur(2px); }
+}
+.ait-world > svg.is-gone { opacity: 0; }
+/* hovering brightens the object a little (the outline itself is drawn by the overlay) */
+.ait-world .ait-hover { filter: brightness(1.08) saturate(1.06); }
+
+/* Labels: the same size on screen at every zoom */
+.ait-labels { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.ait-labels.is-hidden, .ait-lines.is-hidden { opacity: 0; transition: none; }
+.lbl {
+  position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid rgba(22, 32, 44, 0.14); background: rgba(255, 255, 255, 0.94); color: var(--ait-ink);
+  box-shadow: 0 1px 2px rgba(22, 32, 44, 0.16); font-family: var(--ait-font); font-size: 12.5px; font-weight: 600; line-height: 1.3;
+}
+.lbl.is-group { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-color: var(--dc); }
+.lbl.is-district { font-size: 15px; font-weight: 700; padding: 5px 12px 5px 9px; }
+@media (max-width: 480px) {                         /* six district names side by side on a phone */
+  .lbl.is-district { font-size: 12.5px; padding: 3px 8px 3px 6px; gap: 5px; }
+  .lbl.is-district .sw { width: 9px; height: 9px; }
+}
+@media (max-width: 370px) { .lbl.is-district { font-size: 11.5px; padding: 3px 7px 3px 5px; gap: 4px; } }
+.lbl .sw { width: 11px; height: 11px; border-radius: 3px; background: var(--dc); flex: none; }
+.lbl.is-hover, .lbl:hover { background: #FFFFFF; border-color: var(--dc); box-shadow: 0 0 0 2px var(--dc); }
+.lbl.is-end { border-color: var(--dc); box-shadow: 0 0 0 1.5px var(--dc); }
+.lbl.is-selected { background: var(--ait-ink); border-color: var(--ait-ink); color: #FFFFFF; box-shadow: 0 1px 3px rgba(22, 32, 44, 0.3); }
+.lbl.is-selected .sw { box-shadow: 0 0 0 1.5px #FFFFFF; }
+.lbl.is-stage { cursor: default; pointer-events: none; font-size: 12px; font-weight: 600; color: var(--ait-ink); background: rgba(255, 255, 255, 0.9); }
+.lbl.is-off { opacity: 0; pointer-events: none; }
+.lbl.is-off:focus-visible { opacity: 1; pointer-events: auto; }
+.ll.is-off { visibility: hidden; }
+.ait-labels .lbl { transition: opacity 0.2s ease; }      /* names fade in as the reader zooms close enough */
+.ait-viewport.is-dragging .lbl { pointer-events: none; }
+
+.ll.is-off.is-peek { visibility: visible; z-index: 3; }
+
+/* Names stay clickable above the words on lines and the arrows' tags, which never move out of the way */
+.ait-labels .lbl { z-index: 3; }
+.ait-labels .ll, .ait-labels .xt { z-index: 2; }
+.ait-labels .lbl.is-selected { z-index: 4; }
+
+/* Lines for the selected object */
+.ait-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ln-g.is-new { animation: ait-line-in 0.25s ease-out; }   /* only when lines first appear, not on every redraw */
+@keyframes ait-line-in { from { opacity: 0; } to { opacity: 1; } }
+.ln-glow { fill: none; stroke: var(--lc); stroke-width: 10; stroke-opacity: 0.22; stroke-linecap: round; }
+.ln { fill: none; stroke: var(--lc); stroke-width: 2.6; stroke-linecap: round; }
+.ln-head { fill: var(--lc); }
+.ln-g.is-layer .ln { stroke-width: 2.2; }
+.ln-g.is-layer .ln-glow { stroke-width: 8; stroke-opacity: 0.16; }
+.ln-g.is-hover .ln-glow, .ln-g.is-selected .ln-glow { stroke-opacity: 0.4; stroke-width: 13; }
+.ln-g.is-selected .ln { stroke-width: 3.6; }
+.ln-hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+.ll {
+  position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; cursor: pointer;
+  padding: 2px 8px; border-radius: 6px; border: 1.5px solid var(--dc); background: #FFFFFF; color: var(--dci);
+  font-family: var(--ait-font); font-size: 12px; font-weight: 600; line-height: 1.35;
+}
+.ll:hover, .ll.is-hover { background: var(--dc); color: #FFFFFF; }
+@media (max-width: 760px) { .ll { font-size: 11px; padding: 1px 6px; border-width: 1.25px; } }   /* a little smaller on phones */
+.ll.is-selected { background: var(--dci); border-color: var(--dci); color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .ln-g { animation: none; } .ait-world > svg.ait-scene { transition: none; } }
+
+/* Hover outline and selection glow, round the object's whole silhouette */
+.mk-hover-halo { fill: none; stroke: var(--lc); stroke-width: 9; stroke-opacity: 0.5; stroke-linejoin: round; }
+.mk-hover { fill: none; stroke: #FFFFFF; stroke-width: 2.5; stroke-linejoin: round; }
+.mk-glow-wide { fill: var(--lc); fill-opacity: 0.08; stroke: var(--lc); stroke-width: 20; stroke-opacity: 0.3; stroke-linejoin: round; }
+.mk-glow { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-opacity: 0.6; stroke-linejoin: round; }
+@keyframes ait-glow { from { opacity: 0.75; } to { opacity: 1; } }
+
+/* Exits: arrows off the map towards the place a link leads, with a tag naming it */
+.ln-g.is-exit .ln { stroke-width: 2.4; }
+.ln-g.is-exit .ln-glow { stroke-width: 9; stroke-opacity: 0.18; }
+.xt {
+  position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px;
+  border: 1.5px dashed var(--dc); background: rgba(255, 255, 255, 0.96); color: var(--dci);
+  font-family: var(--ait-font); font-size: 12.5px; font-weight: 700; line-height: 1.3; box-shadow: 0 1px 3px rgba(22, 32, 44, 0.14);
+}
+.xt .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--dc); }
+.xt:hover, .xt.is-selected { border-style: solid; background: var(--dc); color: #FFFFFF; }
+.xt:hover .sw, .xt.is-selected .sw { background: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .mk-glow, .mk-glow-wide { animation: none; } }
+
+/* The scene note: a caption under the map */
+/* from the toolbar's left edge to the end of the screen, however wide: it wraps only when the screen runs out */
+.ait-note { margin: 10px 0 0; max-width: none; width: calc(50% + (100vw - var(--sbw, 0px)) / 2 - 24px); font-size: 14px; line-height: 1.5; color: var(--ait-muted); }
+.ait-note b { font-weight: 600; color: var(--ait-ink); }
+.p-scene-note { display: none; }
+@media (max-width: 760px) {
+  .ait-note { display: none !important; }
+  .p-scene-note { display: block; }
+}
+
+/* Power's quarter turn: the district's outline and a compass, drawn by the page during the move */
+.ait-turn { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.28s ease; }
+.ait-turn.is-fading { opacity: 0; }
+.turn-plot { fill: #FFE6D9; stroke: var(--d-power); stroke-width: 3; vector-effect: non-scaling-stroke; }
+
+/* Close-ups and pop-ups: a panel over the dimmed scene, on the page colour; on phones it fills the stage */
+.ait-world > svg.ait-scene { z-index: 1; }
+.ait-world > svg.is-under { z-index: 1; opacity: 0.4; filter: saturate(0.8); pointer-events: none; }
+.ait-cframe { display: none; position: absolute; inset: calc(var(--row) + 24px) 40px 40px; z-index: 2; border-radius: 14px; background: var(--ait-bg); border: 1px solid var(--ait-rule); box-shadow: 0 10px 34px rgba(22, 32, 44, 0.18); }
+.ait-viewport.is-closeup .ait-cframe { display: block; }
+.ait-viewport.is-closeup .ait-world > svg.is-front { z-index: 3; }
+.ait-viewport.is-closeup .ait-world > svg.is-front,
+.ait-viewport.is-closeup .ait-labels,
+.ait-viewport.is-closeup .ait-lines { clip-path: inset(calc(var(--row) + 24px) 40px 40px round 14px); }
+.ait-cframe.is-in, .ait-world > svg.is-front.is-in { animation: ait-panel-in 0.22s ease-out; }
+@keyframes ait-panel-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+.ait-cclose {
+  position: absolute; top: calc(var(--row) + 34px); right: 50px; z-index: 6; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ait-rule); border-radius: 50%; background: #FFFFFF; color: var(--ait-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(22, 32, 44, 0.14);
+}
+.ait-cclose:hover { background: var(--ait-raised); }
+.ait-cclose svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.ait-stage.is-closeup .ait-zoom { right: 52px; bottom: 52px; }
+.ait-viewport.is-closeup ~ .ait-zoom { right: 52px; bottom: 52px; }
+@media (max-width: 760px) {
+  .ait-cframe { inset: 0; border-radius: 0; border: 0; box-shadow: none; }
+  .ait-viewport.is-closeup .ait-world > svg.is-front,
+  .ait-viewport.is-closeup .ait-labels,
+  .ait-viewport.is-closeup .ait-lines { clip-path: none; }
+  .ait-cclose { top: 10px; right: auto; left: 10px; }
+  .ait-stage.is-closeup .ait-zoom { right: 10px; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .ait-cframe.is-in, .ait-world > svg.is-front.is-in { animation: none; } }
+
+/* The small card: just the name, with a button to show the whole card */
+.ait-expand { position: absolute; top: 10px; right: 52px; z-index: 5; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--ait-muted); cursor: pointer; }
+.ait-expand:hover { background: var(--ait-raised); color: var(--ait-ink); }
+.ait-expand svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ait-expand .ex-shut { display: none; }
+.ait-panel:not(.is-compact) .ait-expand .ex-open { display: none; }
+.ait-panel:not(.is-compact) .ait-expand .ex-shut { display: inline; }
+.ait-panel .p-head { margin-right: 88px; }
+@media (min-width: 761px) {
+  .ait-panel.is-compact { top: calc(var(--row) + 24px); bottom: auto; width: auto; max-width: min(560px, 70%); }
+  .ait-panel.is-compact .ait-panel-scroll { overflow: hidden; padding: 10px 14px 10px 16px; }
+  .ait-panel.is-compact .p-kicker, .ait-panel.is-compact .p-sub { display: none; }
+  .ait-panel.is-compact .ait-expand, .ait-panel.is-compact .ait-close { top: 2px; }
+  .ait-panel.is-compact .ait-panel-scroll > *:not(.p-head) { display: none; }
+  .ait-panel.is-compact .p-head { margin-bottom: 0; cursor: pointer; }
+  .ait-panel.is-compact .p-head:hover .p-title { color: var(--ait-link); }
+  /* slimmer when small: the title on one line, so the card fits above the landscape's top names */
+  .ait-panel.is-compact .ait-panel-scroll { padding-top: 12px; padding-bottom: 11px; }
+  .ait-panel.is-compact .p-head, .ait-panel.is-compact .p-head > * { min-width: 0; }
+  /* a small card is only a heading: no side swap until it is expanded, which leaves its title more room */
+  .ait-panel.is-compact .p-head { margin-right: 84px; }
+  .ait-panel.is-compact .p-title { display: block; max-width: 100%; margin: 0; font-size: calc(18px * var(--ct)); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 760px) { .ait-expand { display: none; } .ait-panel .p-head { margin-right: 0; } }
+
+/* A selected area or district: its traced outline as a glowing white rim (a faint grey edge, a soft white glow, a crisp line) */
+/* Follow a chip: the outline of the part a stop is about, in its district's colour with a white edge */
+.mk-walk-halo { fill: none; stroke: #FFFFFF; stroke-opacity: 0.95; stroke-width: 9; stroke-linejoin: round; }
+.mk-walk { fill: none; stroke: var(--lc); stroke-width: 4; stroke-linejoin: round; }
+.mk-sel-shade { fill: none; stroke: rgba(22, 32, 44, 0.16); stroke-width: 15; stroke-linejoin: round; }
+.mk-sel-glow { fill: none; stroke: #FFFFFF; stroke-opacity: 0.45; stroke-width: 11; stroke-linejoin: round; }
+.mk-sel-mid { fill: none; stroke: #FFFFFF; stroke-opacity: 0.8; stroke-width: 5.5; stroke-linejoin: round; }
+.mk-sel { fill: none; stroke: #FFFFFF; stroke-width: 2.2; stroke-linejoin: round; }
+
+/* With a selection on a touch screen, names its lines do not reach stay but fade back */
+.lbl.is-quiet:not(.is-off) { opacity: 0.42; }
+
+/* On phones the introduction and the hint float over the top of the map instead of pushing it down; the hint fades */
+
+/* The message in the map's place until the first scene is drawn */
+.ait-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 15px; color: var(--ait-muted); }
+
+/* The walk's progress bar can be clicked to jump along the walk */
+.tour-bar { position: relative; cursor: pointer; }
+.tour-bar::before { content: ""; position: absolute; inset: -10px -4px; }
+
+/* Copy link, at the foot of a card */
+.p-link { margin: 18px 0 0; padding-top: 10px; border-top: 1px solid var(--ait-rule); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.p-link button { border: 0; background: none; padding: 6px 0; font: inherit; font-size: calc(13.5px * var(--ct)); color: var(--ait-link); cursor: pointer; }
+.p-link button:hover { text-decoration: underline; }
+.p-link input { flex: 1; min-width: 0; font: inherit; font-size: calc(13px * var(--ct)); padding: 4px 6px; border: 1px solid var(--ait-rule); border-radius: 6px; }
+
+/* A teleport (Follow a chip): the scenes switch without their own fades; the whole map fades in once, quickly */
+.ait-world.is-teleport > svg { transition: none !important; }
+
+/* The reading panel (laptops): slightly tighter text and less padding, so more fits on a screen */
+@media (min-width: 761px) {
+  .ait-panel:not(.is-compact) .ait-panel-scroll { padding: 18px 26px 28px; }
+  .ait-panel .p-text p, .ait-panel .p-note p { font-size: calc(16px * var(--ct)); line-height: 1.55; }
+  .ait-panel:not(.is-compact) .p-title { font-size: calc(26px * var(--ct)); }
+  .ait-panel:not(.is-compact) .p-head { margin-bottom: 12px; }
+}
+
+/* Glossary terms: a dotted underline in the card's own text, and a small definition box on hover, tap or focus */
+.gl { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: help;
+  text-decoration: underline dotted var(--ait-muted); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.gl:hover { text-decoration-color: var(--ait-ink); }
+.gl:focus-visible { outline: 2px solid var(--ait-link); outline-offset: 1px; border-radius: 2px; }
+.ait-gltip { position: fixed; left: 0; top: 0; z-index: 60; max-width: min(300px, calc(100vw - 16px)); padding: 9px 12px 10px;
+  border-radius: 10px; background: var(--ait-ink); color: #FFFFFF; font-family: var(--ait-font); font-size: 14px; line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(22, 32, 44, 0.25); pointer-events: none; }
+.ait-gltip[hidden] { display: none; }
+.ait-gltip b { font-weight: 700; }
+
+/* Moving between cards: deeper slides in from the right, back from the left, anything else cross-fades */
+.ait-panel-scroll.p-in-fwd { animation: p-in-fwd 0.22s ease-out; }
+.ait-panel-scroll.p-in-back { animation: p-in-back 0.22s ease-out; }
+.ait-panel-scroll.p-in-swap { animation: p-in-swap 0.18s ease-out; }
+@keyframes p-in-fwd { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes p-in-back { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes p-in-swap { from { opacity: 0.35; } to { opacity: 1; } }
+/* a close-up folding away */
+.ait-cframe.is-out, .ait-world > svg.is-out { animation: ait-panel-out 0.17s ease-in forwards; }
+@keyframes ait-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .ait-panel-scroll.p-in-fwd, .ait-panel-scroll.p-in-back, .ait-panel-scroll.p-in-swap, .ait-cframe.is-out, .ait-world > svg.is-out { animation: none; }
+}
+
+/* A journey of several steps: the card dims and says where the map is going */
+.ait-panel .ait-panel-scroll { transition: opacity 0.18s ease; }
+.ait-panel.is-travelling .ait-panel-scroll { opacity: 0.35; pointer-events: none; }
+.ait-panel.is-travelling::after { content: attr(data-going); position: absolute; top: 18px; left: 22px; z-index: 6;
+  padding: 6px 12px; border-radius: 999px; background: var(--ait-ink); color: #FFFFFF; font-size: 13px; font-weight: 600; width: max-content; max-width: calc(100% - 120px); }
+.ait-viewport.is-busy, .ait-viewport.is-busy * { cursor: progress !important; }
+.mk-hover.is-fresh, .mk-hover-halo.is-fresh { animation: mk-in 0.14s ease-out; }
+@keyframes mk-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mk-hover.is-fresh, .mk-hover-halo.is-fresh { animation: none; } .ait-panel .ait-panel-scroll { transition: none; } }
+
+/* The card's slim bar once its title has scrolled away, and its side-swap button */
+.p-bar { position: sticky; top: -20px; z-index: 3; display: flex; align-items: center; gap: 6px; height: 0; margin: -20px -22px 20px; padding: 0 60px 0 18px;
+  overflow: hidden; background: var(--ait-surface); border-bottom: 1px solid transparent; opacity: 0; transition: opacity 0.15s, height 0.15s; }
+.p-bar.is-on { height: 46px; opacity: 1; border-bottom-color: var(--ait-rule); top: -20px; }
+.p-bar-title { font-family: var(--ait-font); font-weight: 700; font-size: calc(15.5px * var(--ct)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-bar-back { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: none; color: var(--ait-link); cursor: pointer; }
+.p-bar-back svg { width: 16px; height: 16px; }
+.ait-panel .ait-close { z-index: 5; }   /* above the card's slim bar */
+@media (max-width: 760px) { .p-bar { display: none; } .ait-panel .p-head { margin-right: 0; } }
+
+/* Full screen: the map and its card fill the screen */
+#map-view:fullscreen { height: 100vh; background: var(--ait-bg); padding: 12px; box-sizing: border-box; }
+#map-view:fullscreen .ait-stage { inset: 12px; }
+#map-view:fullscreen .ait-list { inset: 12px; }
+.ait-zoom button[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; }
+@media (max-width: 760px) { #zoom-full { display: none; } }
+
+/* The back button: up one level, as fast as it is pressed */
+.ait-back {
+  position: absolute; top: 12px; left: 12px; z-index: 6; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px 0 10px;
+  border: 1px solid var(--ait-rule); border-radius: 999px; background: #FFFFFF; color: var(--ait-ink); cursor: pointer;
+  font-family: var(--ait-font); font-size: 14.5px; font-weight: 600; box-shadow: 0 1px 3px rgba(22, 32, 44, 0.14);
+}
+.ait-back[hidden] { display: none; }
+/* Reset view: back to the zoom and place a scene opens with; at the foot of the part of the map in the window */
+.ait-reset {
+  position: absolute; right: 12px; bottom: calc(14px + max(0px, var(--card-cut, 0px) - 10px)); z-index: 6; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 12px;
+  border: 1px solid var(--ait-rule); border-radius: 20px; background: var(--ait-white); color: var(--ait-ink); font-family: var(--ait-font); font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(22, 32, 44, 0.12);
+}
+.ait-reset:hover { background: var(--ait-raised); }
+.ait-reset svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ait-viewport.is-closeup ~ .ait-reset { right: 50px; bottom: calc(50px + max(0px, var(--card-cut, 0px) - 10px)); }
+.is-touring .ait-reset { display: none; }
+@media (min-width: 761px) {      /* as big as the buttons at the top */
+  .ait-reset { min-height: var(--row); gap: calc(8px * var(--b)); padding: 0 calc(14px * var(--b)) 0 calc(12px * var(--b)); border-radius: 999px; font-size: calc(14px * var(--b)); }
+  .ait-reset svg { width: calc(16px * var(--b)); height: calc(16px * var(--b)); }
+}
+@media (max-width: 760px) {      /* phones: the mark alone, above the card's title bar */
+  .ait-reset { right: 10px; min-height: 44px; width: 44px; padding: 0; justify-content: center; }
+  .ait-reset span { display: none; }
+  body:not(.is-panel-closed) .ait-reset { bottom: 88px; }
+  .ait-viewport.is-closeup ~ .ait-reset { right: 10px; bottom: 14px; }
+  body:not(.is-panel-closed) .ait-viewport.is-closeup ~ .ait-reset { bottom: 88px; }
+}
+.ait-back:hover { background: var(--ait-raised); }
+.ait-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (pointer: coarse) { .ait-back { min-height: 44px; } }
+@media (max-width: 760px) { .ait-viewport.is-closeup ~ .ait-back { top: 10px; left: 10px; } }
+
+/* Things that open a close-up or pop-up: a small magnifier on their name, and a brief glow on arriving in a scene */
+.lbl-ico { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--ait-on); stroke-width: 2.4; stroke-linecap: round; }
+.lbl.is-selected .lbl-ico { stroke: #FFFFFF; }
+/* the way in: a name with an inside carries the small glass, and once selected reads Go inside */
+.lbl-look { display: inline-flex; }
+.lbl-go { display: none; align-items: center; gap: 5px; margin-left: 3px; padding-left: 9px; border-left: 1px solid rgba(255, 255, 255, 0.35); font-weight: 600; }
+.lbl-go svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lbl.is-selected .lbl-go { display: inline-flex; }
+.lbl.is-selected .lbl-look { display: none; }
+.lbl.is-selected:hover .lbl-go { text-decoration: underline; text-underline-offset: 3px; }
+.is-touring .lbl-go { display: none !important; }
+@media (max-width: 760px) { .lbl.is-district:not(.is-selected) .lbl-look { display: none; } }
+.mk-hint { fill: var(--lc); fill-opacity: 0.08; stroke: var(--lc); stroke-width: 7; stroke-opacity: 0.55; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .mk-hint { animation: none; } }
+
+/* Zoom buttons */
+.ait-zoom { position: absolute; z-index: 5; right: 12px; bottom: 12px; display: flex; flex-direction: column; border: 1px solid var(--ait-rule); border-radius: 8px; overflow: hidden; background: var(--ait-white); box-shadow: 0 1px 3px rgba(22, 32, 44, 0.12); }
+.ait-zoom button { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; background: none; cursor: pointer; color: var(--ait-ink); }
+.ait-zoom button + button { border-top: 1px solid var(--ait-rule); }
+.ait-zoom button:hover { background: var(--ait-raised); }
+.ait-zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 760px) {
+  .ait-zoom { top: 10px; bottom: auto; right: 10px; }   /* clear of the bottom sheet */
+}
+
+/* The close button, and the closed panel: on desktop the map takes its width */
+.ait-panel { position: relative; }
+.ait-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ait-muted); cursor: pointer;
+}
+.ait-close:hover { background: var(--ait-raised); color: var(--ait-ink); }
+.ait-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.ait-panel .p-head { margin-right: 88px; }   /* clear of its two buttons: expand and close */
+/* Desktop: the card floats over the art, on whichever side leaves what was clicked in view, and slides in and out */
+@media (min-width: 761px) {
+  /* flush to the screen's edge, from below the buttons to the foot of the map; rounded only on the side facing the map */
+  .ait-panel {
+    position: absolute; top: calc(var(--row) + 24px); bottom: var(--card-cut, 0px); right: 0; width: var(--card-w); z-index: 20;
+    box-shadow: 0 14px 40px rgba(22, 32, 44, 0.22); transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  /* the screen's edge cuts straight through the card: no rounding, border or shadow on that side */
+  .ait-body .ait-panel { border-radius: 14px 0 0 14px; border-right: 0; }
+  .ait-body.card-left .ait-panel { right: auto; left: 0; border-radius: 0 14px 14px 0; border-left: 0; border-right: 1px solid var(--ait-rule); }
+  body.is-panel-closed .ait-panel { visibility: hidden; opacity: 0; transform: translateY(-8px); }      /* (down, not sideways: waiting past the edge made the page wider than the window) */
+  /* the map's own controls step aside for the card */
+  .ait-body.has-card.card-left:not(.card-compact) .ait-tour { left: calc(var(--card-w) + 12px); }
+  .ait-body.has-card:not(.card-left):not(.card-compact) .ait-zoom, .ait-body.has-card:not(.card-left):not(.card-compact) .ait-cclose { right: calc(var(--card-w) + 12px); }
+  .ait-body.has-card:not(.card-left):not(.card-compact) .ait-reset { right: calc(var(--card-w) + 12px); }
+  .ait-body.has-card.card-compact:not(.card-left) .ait-cclose { top: calc(var(--row) + 82px); }      /* below the small card when it sits on that side */
+  .ait-body.has-card .ait-list { padding-right: calc(var(--card-w) + 36px); }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) { .ait-panel { transition: none; } }
+@media (max-width: 760px) {
+  .ait-close { top: 6px; right: 6px; width: 44px; height: 44px; }
+  .ait .ait-sheet-bar { padding-right: 52px; }
+  .ait-panel .p-head { margin-right: 0; }
+  .ait-panel[data-sheet="closed"] { transform: translateY(105%); }
+  body.is-panel-closed .ait-panel { display: flex; visibility: visible; border-width: 1px; }
+}
+.ait-stage-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--ait-muted); font-size: 15px; }
+
+.ait-panel {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  border: 1px solid var(--ait-rule); border-radius: var(--ait-radius); background: var(--ait-surface);
+}
+.ait-sheet-bar { display: none; }
+.ait-panel-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px 32px; }
+.ait-panel-scroll:focus { outline: none; }
+
+/* Phones: the panel becomes a bottom sheet over the map */
+@media (max-width: 760px) {
+  .ait { --stage-h: clamp(420px, calc(100svh - 196px), 900px); }
+  .ait-body { display: block; }
+  .ait-stage { height: var(--stage-h); }
+  .ait-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 88svh;
+    border-radius: 16px 16px 0 0; border-bottom: 0; background: var(--ait-surface);
+    box-shadow: 0 -6px 24px rgba(22, 32, 44, 0.16);
+    transform: translateY(calc(100% - var(--peek, 72px))); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .ait-panel[data-sheet="half"] { transform: translateY(46%); }
+  .ait-panel[data-sheet="full"] { transform: translateY(0); }
+  .ait-panel.is-dragging { transition: none; }
+  .ait-sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 2px 16px; min-height: 52px; touch-action: none; cursor: grab; }
+  .ait-sheet-bar::before { content: ""; position: absolute; left: 50%; top: 7px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--ait-rule-strong); }
+  .ait-sheet-title { font-family: var(--ait-font); font-weight: 700; font-size: 17px; font-stretch: var(--ait-cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 8px; }
+  .ait-sheet-btn { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 8px; cursor: pointer; color: var(--ait-muted); }
+  .ait-sheet-btn svg { width: 20px; height: 20px; }
+  .ait-panel-scroll { padding: 6px 18px 40px; }
+  .ait-panel[data-sheet="peek"] .ait-panel-scroll { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ait-panel, .ait-switch, .ait-switch::after { transition: none; }
+}
+
+/* ---------- Panel contents */
+.p-back {
+  display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 12px -6px; padding: 6px 8px; min-height: 40px;
+  border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--ait-link); font-size: calc(14.5px * var(--ct)); font-weight: 500;
+}
+.p-back:hover { background: var(--ait-raised); }
+.p-back svg { width: 16px; height: 16px; }
+.p-head { border-left: 4px solid var(--dc, var(--ait-rule-strong)); padding: 1px 0 1px 14px; margin: 0 0 16px; }
+.p-kicker { margin: 0; font-size: calc(13.5px * var(--ct)); font-weight: 600; color: var(--dci, var(--ait-muted)); }
+.p-title { margin: 2px 0 0; font-family: var(--ait-font); font-size: calc(30px * var(--ct)); line-height: 1.08; font-weight: 700; font-stretch: var(--ait-cond); }
+.p-sub { margin: 6px 0 0; font-size: calc(14px * var(--ct)); color: var(--ait-muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+
+.p-text p, p.p-text { margin: 0 0 12px; font-family: var(--ait-serif); font-size: calc(17px * var(--ct)); line-height: 1.65; font-optical-sizing: auto; hyphens: manual; }
+.p-own { margin: 0 0 18px; font-family: var(--ait-serif); font-size: calc(18px * var(--ct)); line-height: 1.6; }
+.p-then { margin: 18px 0 6px; font-family: var(--ait-font); font-size: calc(16px * var(--ct)); font-weight: 700; }
+.p-note { margin: 16px 0 4px; padding: 12px 14px; border-radius: 8px; background: var(--ait-raised); }
+.p-note b { display: block; font-size: calc(13.5px * var(--ct)); font-weight: 600; margin-bottom: 2px; }
+.p-note p { margin: 0; font-family: var(--ait-serif); font-size: calc(15.5px * var(--ct)); line-height: 1.55; }
+
+.p-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+.p-go {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px;
+  background: var(--ait-ink); color: #FFFFFF; font-family: var(--ait-font); font-size: calc(15px * var(--ct)); font-weight: 600; cursor: pointer;
+}
+.p-go:hover { background: #2A3646; }
+.p-go svg { width: 16px; height: 16px; }
+.p-go.secondary { background: var(--ait-white); color: var(--ait-ink); border: 1px solid var(--ait-rule); }
+.p-go.secondary:hover { border-color: var(--ait-rule-strong); }
+
+.p-section { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--ait-rule); }
+.p-section > h3 { margin: 0 0 10px; font-family: var(--ait-font); font-size: calc(20px * var(--ct)); font-weight: 700; font-stretch: var(--ait-cond); line-height: 1.2; }
+.p-section > h4 { margin: 14px 0 4px; font-size: calc(13.5px * var(--ct)); font-weight: 600; color: var(--ait-muted); }
+.p-empty { margin: 0; font-size: calc(14.5px * var(--ct)); color: var(--ait-muted); }
+.p-temp { border-top-style: dashed; }
+.p-temp > h3::after { content: " (temporary)"; font-weight: 400; color: var(--ait-muted); font-stretch: normal; font-size: calc(14px * var(--ct)); }
+
+/* Company tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+.co-tile {
+  display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 64px; padding: 9px 12px; text-align: left;
+  border: 1px solid var(--ait-rule); border-radius: 8px; background: var(--ait-white); cursor: pointer;
+}
+.co-tile:hover { border-color: var(--ait-rule-strong); box-shadow: 0 1px 0 var(--ait-rule); }
+.co-tile.is-lit { border-color: var(--dc, var(--ait-ink)); box-shadow: 0 0 0 2px var(--dc, var(--ait-ink)); }
+.co-name { font-weight: 600; font-size: calc(15px * var(--ct)); line-height: 1.25; color: var(--ait-ink); }
+.co-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: calc(12.5px * var(--ct)); color: var(--ait-muted); line-height: 1.3; }
+.tag { display: inline-block; padding: 0 5px; border: 1px solid var(--ait-rule-strong); border-radius: 4px; font-size: calc(11.5px * var(--ct)); font-weight: 600; line-height: 1.5; color: var(--ait-muted); background: var(--ait-surface); }
+.p-more { margin-top: 10px; }
+
+/* Relationships list */
+.rel { list-style: none; margin: 0; padding: 0; }
+.rel button {
+  width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; gap: 2px 8px;
+  padding: 9px 6px 9px 2px; border: 0; border-bottom: 1px solid var(--ait-rule); background: none; text-align: left; cursor: pointer;
+}
+.rel li:first-child button { border-top: 1px solid var(--ait-rule); }
+.rel button:hover { background: var(--ait-raised); }
+.rel-dir { color: var(--ait-muted); font-size: calc(15px * var(--ct)); line-height: 1.45; text-align: center; }
+.rel-main { min-width: 0; }
+.rel-name { display: block; font-weight: 600; font-size: calc(15px * var(--ct)); line-height: 1.35; }
+.rel-label { display: block; font-size: calc(13.5px * var(--ct)); color: var(--ait-muted); line-height: 1.35; }
+.rel-where { align-self: center; font-size: calc(12px * var(--ct)); color: var(--dci, var(--ait-muted)); white-space: nowrap; }
+
+/* Chips: layers a company appears in, layers a district tells about */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-chip {
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 40px; padding: 6px 11px; text-align: left;
+  border: 1px solid var(--ait-rule); border-left: 3px solid var(--dc, var(--ait-rule-strong)); border-radius: 6px;
+  background: var(--ait-white); cursor: pointer; font-size: calc(14px * var(--ct)); font-weight: 600; line-height: 1.3;
+}
+.p-chip:hover { border-color: var(--ait-rule-strong); border-left-color: var(--dc, var(--ait-rule-strong)); }
+.p-chip small { font-size: calc(12.5px * var(--ct)); font-weight: 400; color: var(--ait-muted); }
+
+/* The area a part belongs to, and rows marked with the other side's district */
+.p-partof { margin: -8px 0 14px; font-size: calc(14px * var(--ct)); color: var(--ait-muted); }
+.p-partof button { display: inline; min-height: 0; margin: 0; padding: 0; font-size: inherit; line-height: inherit; }      /* on one line with its words */
+.p-link { padding: 0; border: 0; background: none; color: var(--ait-link); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rel li[data-d] button { box-shadow: inset 3px 0 0 var(--dc); }
+.ait-result mark { background: rgba(14, 110, 72, 0.16); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* Relationship card */
+.p-example { font-size: calc(15.5px * var(--ct)) !important; color: var(--ait-muted); }
+.p-label { margin: 0 0 14px; font-size: calc(15px * var(--ct)); font-weight: 600; color: var(--dci, var(--ait-ink)); }
+.p-between li { margin: 0; }
+
+/* Special features in district cards: a row of choices, then the chosen one's text */
+.p-feat-opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+.p-feat-opt {
+  min-height: 40px; padding: 0 13px; border: 1px solid var(--ait-rule); border-radius: 999px; background: var(--ait-white);
+  font-family: var(--ait-font); font-size: calc(14px * var(--ct)); font-weight: 600; color: var(--ait-ink); cursor: pointer;
+}
+.p-feat-opt:hover { border-color: var(--dc, var(--ait-rule-strong)); }
+.p-feat-opt[aria-pressed="true"] { background: var(--dci, var(--ait-ink)); border-color: var(--dci, var(--ait-ink)); color: #FFFFFF; }
+.p-feat-name { margin: 0 0 6px; font-weight: 700; font-size: calc(15.5px * var(--ct)); }
+.p-feat-body .chips { margin-top: 4px; }
+
+/* Districts list on the welcome panel */
+.dlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dlist button {
+  width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
+  border: 1px solid var(--ait-rule); border-radius: 8px; background: var(--ait-white); cursor: pointer; text-align: left; font-weight: 600; font-size: calc(15px * var(--ct));
+}
+.dlist button:hover { border-color: var(--ait-rule-strong); }
+.dlist .sw { width: 14px; height: 14px; border-radius: 4px; background: var(--dc); flex: none; }
+.dlist small { margin-left: auto; font-weight: 400; font-size: calc(12.5px * var(--ct)); color: var(--ait-muted); }
+
+/* ---------- Search: a box under the row of buttons, results dropping below it */
+.ait-search { position: relative; z-index: 40; max-width: 620px; margin: 2px 0 8px; }
+.ait-search-row { display: flex; align-items: center; gap: 6px; }
+.ait-search-input {
+  flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1.5px solid var(--ait-rule-strong); border-radius: 10px;
+  background: var(--ait-white); color: var(--ait-ink); font-family: var(--ait-font); font-size: 16px;
+}
+.ait-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }   /* one close button, ours */
+.ait-search-input:focus { outline: none; border-color: var(--ait-link); box-shadow: 0 0 0 3px rgba(43, 87, 184, 0.18); }
+.ait-search-close { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: none; color: var(--ait-muted); cursor: pointer; }
+.ait-search-close:hover { background: var(--ait-raised); color: var(--ait-ink); }
+.ait-search-close svg { width: 20px; height: 20px; }
+.ait-results { position: absolute; left: 0; right: 50px; top: 52px; margin: 0; padding: 6px; list-style: none; max-height: min(60vh, 460px); overflow-y: auto;
+  background: var(--ait-white); border: 1px solid var(--ait-rule); border-radius: 10px; box-shadow: 0 10px 30px rgba(22, 32, 44, 0.16); }
+.ait-results:empty { display: none; }
+.ait-result { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+.ait-result[aria-selected="true"], .ait-result:hover { background: var(--ait-raised); }
+.r-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.r-sub { font-size: 13px; color: var(--ait-muted); }
+.ait-result-head, .ait-result-none { padding: 8px 10px; font-size: 14px; color: var(--ait-muted); }
+.ait-result-head { font-weight: 600; color: var(--ait-ink); }
+
+/* ---------- List view: the map as a plain tree, beside the same card */
+.ait-list { position: absolute; inset: 0; overflow-y: auto; padding: 18px 22px 28px; border: 1px solid var(--ait-rule); border-radius: var(--ait-radius); background: var(--ait-surface); }
+body.is-list .ait-note { display: none; }
+.li-title { margin: 0; font-family: var(--ait-font); font-size: 28px; font-weight: 700; font-stretch: var(--ait-cond); }
+.li-title:focus { outline: none; }
+.li-intro { margin: 4px 0 14px; font-size: 14.5px; color: var(--ait-muted); }
+.li-tree, .li-sub, .li-cos { list-style: none; margin: 0; padding: 0; }
+.li-sub { padding-left: 22px; }
+.li-row { display: flex; align-items: center; gap: 2px; border-left: 3px solid transparent; }
+.li-district > .li-row { border-left-color: var(--dc); margin-top: 6px; }
+.li-toggle, .li-spacer { flex: none; width: 34px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ait-muted); cursor: pointer; border-radius: 6px; }
+.li-toggle svg { width: 15px; height: 15px; transition: transform 0.15s; }
+.li-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.li-toggle:hover { background: var(--ait-raised); color: var(--ait-ink); }
+.li-name { flex: 1; text-align: left; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--ait-ink); font-family: var(--ait-font); font-size: 15px; line-height: 1.3; }
+.li-name:hover { background: var(--ait-raised); }
+.li-name.is-lit { background: var(--ait-raised); box-shadow: inset 3px 0 0 var(--dc); }
+.li-district > .li-row .li-name { font-size: 18px; font-weight: 700; font-stretch: var(--ait-cond); }
+.li-group > .li-row .li-name { font-weight: 600; }
+.li-cos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 10px; padding: 2px 0 10px 56px; }
+.li-co-btn { width: 100%; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; text-align: left; font-family: var(--ait-font); font-size: 14px; color: var(--ait-ink); }
+.li-co-btn:hover { background: var(--ait-raised); }
+.li-co-meta { font-size: 12.5px; color: var(--ait-muted); }
+@media (max-width: 760px) {
+  .ait-list { height: auto; min-height: var(--stage-h); padding: 14px 12px 120px; }
+  .li-cos { padding-left: 40px; grid-template-columns: 1fr; }
+  .ait-results { right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .li-toggle svg { transition: none; } }
+
+/* ---------- The one-line introduction, above the map on a first visit */
+
+/* ---------- The help card */
+/* About: the tips, two columns (what to do, then how) */
+.help-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; margin: 0; font-size: 14px; line-height: 1.45; }
+.help-list dt { padding-top: 1px; font-weight: 600; color: var(--ait-ink); }
+.help-list dd { margin: 0; font-family: var(--ait-serif); font-size: 15px; color: var(--ait-muted); }
+
+/* ---------- Follow a chip: a small card over the map */
+.ait-tour { position: absolute; left: 12px; top: calc(var(--row) + 24px); z-index: 7; width: min(480px, calc(100% - 90px)); padding: 18px 20px 16px; border: 1px solid var(--ait-rule); border-radius: 12px; background: var(--ait-surface); box-shadow: 0 10px 30px rgba(22, 32, 44, 0.2); }
+.ait-tour[hidden] { display: none; }
+.tour-kicker { margin: 0; font-size: calc(13px * var(--ct)); font-weight: 600; color: var(--ait-on); }
+.tour-title { margin: 2px 34px 8px 0; font-family: var(--ait-font); font-size: calc(25px * var(--ct)); font-weight: 700; font-stretch: var(--ait-cond); line-height: 1.1; }
+.tour-text { margin: 0 0 16px; font-family: var(--ait-serif); font-size: calc(16px * var(--ct)); line-height: 1.55; }
+.tour-foot { display: flex; align-items: center; gap: 8px; }
+.tour-progress { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tour-count { font-size: calc(13px * var(--ct)); font-weight: 600; color: var(--ait-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tour-bar { display: block; width: calc(120px * var(--ct)); height: 5px; border-radius: 2px; background: var(--ait-rule); overflow: hidden; }
+.tour-bar > span { display: block; height: 100%; border-radius: 2px; background: var(--ait-on); transition: width 0.2s ease-out; }
+/* during the walk the map's own Back and close-up buttons are hidden: the walk's card moves the reader */
+.is-touring .ait-back, .is-touring .ait-cclose { display: none !important; }
+.tour-foot .grow { flex: 1; }
+.tour-exit { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: none; color: var(--ait-muted); cursor: pointer; }
+.tour-exit:hover { background: var(--ait-raised); color: var(--ait-ink); }
+.tour-exit svg { width: 18px; height: 18px; }
+.ait-btn#btn-follow[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); }
+/* phones: the walk's card takes the bottom sheet's place, so the map above it stays clear; close-ups use Back alone */
+@media (max-width: 760px) {
+  .ait-tour { position: fixed; top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; z-index: 35; padding: 12px 12px 10px; max-height: 46svh; overflow-y: auto; }
+  .tour-text { font-size: 14.5px; }
+  .ait-cclose { display: none !important; }
+}
+
+/* ---------- Things not connected to the selection dim; a quick fade replaces zooms for readers who prefer less motion */
+.ait-world .ait-dim { filter: saturate(0.3) brightness(1.06); transition: filter 0.25s ease; }
+.ait-world.is-cut { animation: ait-cut 0.18s ease-out; }
+@keyframes ait-cut { from { opacity: 0.15; } to { opacity: 1; } }
+.ait-viewport.is-pointer { cursor: pointer; }
+.ln-g.is-preview { opacity: 0.55; pointer-events: none; }
+.ln-g.is-preview .ln { stroke-width: 2; }
+.xt.is-near { border-style: solid; background: #FFFFFF; }
+.xt-arrow { display: inline-block; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .ait-world .ait-dim, .ait-labels .lbl { transition: none; } }
+
+/* ---------- Big enough to tap: on touch screens every control is at least 44 pixels, and small things have a wider
+   invisible tap area than they show */
+@media (pointer: coarse) {
+  .lbl::before, .ll::before, .xt::before { content: ""; position: absolute; inset: -10px -6px; }
+  .ln-hit { stroke-width: 32; }
+  .ait-zoom button { width: 44px; height: 44px; }
+  .ait-cclose, .tour-exit { width: 44px; height: 44px; }
+  .p-feat-opt, .p-chip, .p-back, .ait-seg button { min-height: 44px; }
+  .li-toggle, .li-spacer { width: 44px; height: 44px; }
+  .li-name, .li-co-btn { min-height: 44px; }
+  .ait-bar { gap: 4px; }
+}
+
+/* ---------- The first-visit introduction */
+.ait-intro { border: 0; padding: 0; background: transparent; width: min(620px, calc(100vw - 32px)); max-width: none; overflow: visible; }
+.ait-intro::backdrop { background: rgba(22, 32, 44, 0.38); }
+.intro-card { position: relative; display: flex; flex-direction: column; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow: hidden; background: var(--ait-surface); border: 1px solid var(--ait-rule); border-radius: 14px; box-shadow: 0 22px 54px rgba(22, 32, 44, 0.28); }
+.intro-kicker { margin: 0; font-size: calc(13.5px * var(--ct)); font-weight: 600; color: var(--ait-muted); }
+.intro-title { margin: 0 0 6px; font-family: var(--ait-font); font-size: calc(22px * var(--ct)); font-weight: 700; font-stretch: var(--ait-cond); line-height: 1.2; }
+.intro-text { margin: 0; font-family: var(--ait-serif); font-size: calc(16px * var(--ct)); line-height: 1.5; }
+.intro-sub { margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid var(--ait-rule); font-family: var(--ait-font); font-size: calc(14.5px * var(--ct)); font-weight: 700; line-height: 1.3; }
+.intro-dots { display: flex; gap: 6px; margin: 0 0 14px; }
+.intro-dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--ait-rule-strong); transition: width 0.2s; }
+.intro-dots span.is-on { width: 22px; background: var(--ait-on); }
+.intro-actions { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-top: 1px solid var(--ait-rule); }
+.intro-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: var(--ait-surface); color: var(--ait-muted); cursor: pointer; }
+.intro-x:hover { background: var(--ait-raised); color: var(--ait-ink); }
+.intro-scroll .intro-title { padding-right: 40px; }
+@media (pointer: coarse) { .intro-x { width: 44px; height: 44px; top: 8px; right: 8px; } }
+/* the text scrolls inside the panel when the window is short; the x and the button stay in view */
+.intro-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 24px 20px; }
+.intro-scroll:focus { outline: none; }
+.intro-actions .p-go { min-height: 38px; font-size: calc(14px * var(--ct)); }
+@media (max-width: 560px) {
+  .intro-scroll { padding: 18px 18px 16px; } .intro-actions { padding: 10px 18px; } .intro-actions .p-go { min-height: 44px; }
+  .help-list { grid-template-columns: minmax(0, 1fr); gap: 1px; } .help-list dd { margin-bottom: 9px; }
+}
+.intro-actions .grow { flex: 1; }
+.intro-skip { min-height: 44px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--ait-link); font-size: calc(15px * var(--ct)); font-weight: 500; cursor: pointer; }
+.intro-skip:hover { background: var(--ait-raised); }
+@media (prefers-reduced-motion: reduce) { .intro-dots span { transition: none; } }
+
+/* ---------- Last updated */
+.ait-updated { margin: 10px 0 26px; font-size: 13px; color: var(--ait-muted); }
+@media (max-width: 760px) { .ait-updated { margin-bottom: 96px; } }  /* room for the sheet's peek */
+
+/* laptops: the search box opens just below the buttons, over the map */
+@media (min-width: 761px) {
+  .ait-search.is-over { position: absolute; top: calc(var(--row) + 20px); left: 12px; width: min(620px, calc(100% - 24px)); margin: 0; z-index: 40; }
+}
+.intro-card:focus { outline: none; }
