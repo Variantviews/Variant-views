@@ -78,12 +78,15 @@
       const p = fixed ? fixed.at : point(id + '-lbl');
       if (!p) continue;
       const kind = o.kind === 'district' ? 'district' : o.kind === 'group' ? 'group' : 'object';
+      const inside = A.stage.canEnter(id);
       const el = A.h('button', {
         type: 'button', class: 'lbl is-' + kind, dataset: { id, d: D.districtOfObject(id) },
-        onclick: (e) => { e.stopPropagation(); A.stage.tap(id); },
+        // the selected name of something with an inside reads "Go inside": pressing it goes in
+        onclick: (e) => { e.stopPropagation(); if (inside && selected === id && !A.follow.isActive()) A.stage.enter(id); else A.stage.tap(id); },
       }, kind === 'district' ? A.h('span', { class: 'sw', 'aria-hidden': 'true' }) : null, o.label,
-      o.opens ? A.h('span', { 'aria-hidden': 'true', html: '<svg class="lbl-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>' }) : null);
-      if (o.opens) el.setAttribute('aria-label', o.label + ', opens a closer look');
+      inside ? A.h('span', { 'aria-hidden': 'true', class: 'lbl-look', html: '<svg class="lbl-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>' }) : null,
+      inside ? A.h('span', { 'aria-hidden': 'true', class: 'lbl-go', html: 'Go inside<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' }) : null);
+      if (inside) el.setAttribute('aria-label', o.label + ', has an inside');
       el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') A.stage.hover(id); });
       el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') A.stage.hover(null); });
       // reached by keyboard: the same bright outline as hovering, and the object brought into view
@@ -144,7 +147,13 @@
   O.setSelected = function (id) {
     selected = id;
     selectedLine = null;
-    labels.forEach((L) => L.el.classList.toggle('is-selected', L.id === id));
+    labels.forEach((L) => {
+      const was = L.el.classList.contains('is-selected'), is = L.id === id;
+      L.el.classList.toggle('is-selected', is);
+      if (was === is || !A.stage.canEnter(L.id)) return;
+      L.el.setAttribute('aria-label', is ? 'Go inside ' + A.D.obj(L.id).label : A.D.obj(L.id).label + ', has an inside');
+      L.w = L.el.offsetWidth; L.h = L.el.offsetHeight;            // (the name is wider with Go inside on it)
+    });
     computeLines();
     O.update();
   };
@@ -331,7 +340,7 @@
   }
 
   /* ---------- placing everything for the current camera */
-  /* Areas names keep clear of: the map's Back button and the card (laptops; on phones the sheet is separate). They
+  /* Areas names keep clear of: the buttons over the map and the card (laptops; on phones the sheet is separate). They
      are measured when something changes them (the card opening, growing or closing, a new scene, a resize) and once a
      second besides, not on every frame: measuring forces the browser to lay out the page again mid-frame. */
   let uiCache = null, uiAt = 0, uiCard = null, hidden = { top: 0, bottom: 0 };
@@ -343,7 +352,7 @@
     const vp = labelLayer.getBoundingClientRect(), out = [];
     // how much of the map lies above and below the window (on laptops the map is as tall as the window)
     hidden = A.sheet.isPhone() ? { top: 0, bottom: 0 } : { top: Math.max(0, Math.min(vp.height - 200, -vp.top)), bottom: Math.max(0, Math.min(vp.height - 200, vp.bottom - window.innerHeight)) };
-    document.querySelectorAll('#stage .ait-zoom, #stage .ait-back:not([hidden]), #stage .ait-reset').forEach((c) => {
+    document.querySelectorAll('.ait-bar.is-over > button:not([hidden]), #stage .ait-back:not([hidden]), #stage .ait-reset').forEach((c) => {
       const r = c.getBoundingClientRect();
       if (r.width) out.push({ x: r.left - vp.left - 6, y: r.top - vp.top - 6, w: r.width + 12, h: r.height + 12 });
     });
@@ -466,7 +475,11 @@
   function namePlaces(L, V, wide) {
     const inset = A.stage.inset(), W = V.size.w, H = V.size.h, [px, py] = V.to(L.x, L.y + A.chip.dy(L.id));
     const X = (x) => Math.min(Math.max(x, inset + L.w / 2 + 4), W - inset - L.w / 2 - 4);
-    const Y = (y) => Math.min(Math.max(y, inset + L.h / 2 + 4), H - inset - L.h / 2 - 4);
+    const top = A.stage.insetTop(), seen = V.live || V.area ? hidden : { top: 0, bottom: 0 };
+    // (the selected part's name keeps to the part of the map in the window, with room below it for other scenes' tags,
+    // unless the part itself has left the window)
+    const low = wide && py < H - seen.bottom + L.h ? seen.bottom + (L.id === selected && linesOn && !A.sheet.isPhone() && !A.stage.inPanel() ? 52 : 0) : 0;
+    const Y = (y) => Math.min(Math.max(y, top + L.h / 2 + 4), H - low - inset - L.h / 2 - 4);
     if (L.side) {
       // (a district's name is always in the part of the map in the window)
       const cut = V.live || V.area ? hidden : { top: 0, bottom: 0 };
@@ -1317,7 +1330,7 @@
      sheet at the bottom (a tag's centre, so its size is allowed for) */
   function visibleArea(tw, th) {
     const size = cam0().size(), inset = A.stage.inset(), m = 6;
-    const R = { x0: inset + tw / 2 + m, y0: inset + th / 2 + m, x1: size.w - inset - tw / 2 - m, y1: size.h - inset - th / 2 - m };
+    const R = { x0: inset + tw / 2 + m, y0: A.stage.insetTop() + th / 2 + m, x1: size.w - inset - tw / 2 - m, y1: size.h - inset - th / 2 - m };
     uiRects();
     R.y0 += hidden.top; R.y1 -= hidden.bottom;              // only the part of the map in the window
     if (A.sheet.isPhone()) R.y1 = Math.min(R.y1, size.h - (A.sheet.peekHeight ? A.sheet.peekHeight() : 76) - th / 2 - m);

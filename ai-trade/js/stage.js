@@ -137,7 +137,7 @@
   };
   const landTo = (m, x, y) => (m.turn ? [m.turn[0] * x + m.turn[2] * y + m.turn[4], m.turn[1] * x + m.turn[3] * y + m.turn[5]] : [(x - m.x) / m.s, (y - m.y) / m.s]);
   /* The landscape zoomed onto one district */
-  function plotCam(district) { const q = survey().plots[district].box; return A.camera.fitFor({ x: q.x, y: q.y, w: q.w, h: q.h }, 30); }
+  function plotCam(district) { const q = survey().plots[district].box; return A.camera.fitFor({ x: q.x, y: q.y, w: q.w, h: q.h }, 30, 0); }
   /* Where each district's plot lies on the landscape and how big the island is, measured once while it is on screen
      (a hidden picture measures as nothing) */
   let surveyed = null;
@@ -227,12 +227,12 @@
   }
   St.contentBox = (sid) => contentBox(sid || active);
   const ZOOM = { landscape: 2.4, district: 4, closeup: 3, popup: 3 };
-  /* The landscape on laptops: its drawing across the full width, with 60 pixels at the sides and bottom and 40 at the
-     top (for the district names above it), the same as its walls: the widest view (Kai's picture, 22 December); used for its fit whichever scene is showing */
+  /* The landscape on laptops: its drawing across the full width, with 60 pixels at the sides and bottom and 12 at the
+     top, the same as its walls: the widest view (Kai's picture, 22 December); used for its fit whichever scene is showing */
   function landFit() {
     const L = svgs.landscape;
     if (!L || A.sheet.isPhone()) return null;
-    const lb = L.getBBox(), m = { top: 40, right: 60, bottom: 60, left: 60 }, z = A.camera.size();
+    const lb = L.getBBox(), m = { top: 12, right: 60, bottom: 60, left: 60 }, z = A.camera.size();
     // zooming in still stops where it did when the whole island was the widest view
     const whole = Math.min(1, Math.max(0.6, ((z.h - 100) / lb.height) / ((z.w - 120) / lb.width)));
     return { box: { x: lb.x, y: lb.y, w: lb.width, h: lb.height }, opts: { margins: m, walls: m, restLow: true, fillWidth: true, maxZoom: ZOOM.landscape * whole,
@@ -264,7 +264,7 @@
     const kind = A.D.scene(sid).kind;
     const lf = sid === 'landscape' ? landFit() : null;
     const fit = lf ? A.camera.fitBox(lf.box, lf.opts)
-      : A.camera.fitFor(contentBox(sid), kind === 'closeup' || kind === 'popup' ? St.inset() + 22 : undefined);
+      : A.camera.fitFor(contentBox(sid), kind === 'closeup' || kind === 'popup' ? St.inset() + 22 : undefined, roomAbove(sid));
     if (saved[sid]) return saved[sid];
     // phones open district scenes zoomed in too, filling more of the tall stage
     if (A.D.scene(sid).kind === 'district' && A.sheet.isPhone()) {
@@ -305,12 +305,13 @@
   }
   /* How a scene is fitted and how far it can be moved. Phones and laptops differ, so this is set again if the window
      crosses from one layout to the other (St.relayout) */
+  const roomAbove = (sid) => (A.sheet.isPhone() || sid === 'landscape' ? 0 : ['closeup', 'popup'].includes(A.D.scene(sid).kind) ? 24 : 44);      // for the buttons over the map
   function limitsOf(sid) {
     const sc = A.D.scene(sid), panel = sc.kind === 'closeup' || sc.kind === 'popup';
     A.camera.setBottomRoom(A.sheet.isPhone() ? A.camera.size().h * 0.5 : 0);      // on phones, room to lift things above the sheet
     const lf = sid === 'landscape' ? landFit() : null;                              // (laptops; phones keep their usual fit)
     A.camera.setScene(lf ? lf.box : contentBox(sid),
-      lf ? { maxZoom: ZOOM[sc.kind] || 4, ...lf.opts } : { maxZoom: ZOOM[sc.kind] || 4, pad: panel ? St.inset() + 22 : 14, low: A.sheet.isPhone() ? 0 : 30, frame: sc.kind === 'district' ? frameOf(sid) : null,
+      lf ? { maxZoom: ZOOM[sc.kind] || 4, ...lf.opts } : { maxZoom: ZOOM[sc.kind] || 4, pad: panel ? St.inset() + 22 : 14, low: A.sheet.isPhone() ? 0 : 30, high: roomAbove(sid), frame: sc.kind === 'district' ? frameOf(sid) : null,
         // on laptops a scene can be zoomed out past its opening view, to see all of it with its neighbours round it
         minZoom: sc.kind === 'district' && !A.sheet.isPhone() ? 0.68 : 1 });
   }
@@ -407,6 +408,7 @@
   /* The close-up and pop-up panels: inset from the stage's edge on desktop, filling it on phones */
   St.inset = () => (A.D.scene(active || 'landscape').kind === 'closeup' || A.D.scene(active || 'landscape').kind === 'popup')
     ? (A.sheet.isPhone() ? 0 : 40) : 0;
+  St.insetTop = () => (St.inset() ? 64 : 0);      // (below the buttons over the map)
   /* Whether a point on screen is over the map's art: a drawn shape of the scene on show, a name, a line's words or an
      arrow's tag, or an open close-up's panel. The empty page round the island, and the dimmed scene behind a close-up,
      are not. */
@@ -588,6 +590,7 @@
     setTimeout(() => document.removeEventListener('click', swallow, true), 60);
   }
   /* Double-click or double-tap: a district opens its scene, an object with a close-up opens it */
+  St.canEnter = (id) => { const o = A.D.obj(id); return !!(o && (o.opens || (o.kind === 'district' && A.D.district(o.district).scene))); };
   St.enter = function (id) {
     const o = A.D.obj(id);
     if (!o) return false;

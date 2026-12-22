@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The AI trade | Variant Views</title>
+<title>Inside the AI Trade | Variant Views</title>
 <!-- Hidden from search engines until launch: remove this line on launch day (build plan, migration list). -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="An interactive map of the AI supply chain: who designs and makes the chips, who builds and powers the data centres, and who sells AI to everyone else.">
 <!-- What shows when a link to the page is shared (LinkedIn, messages); the picture is made by tools/make_preview.py -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Variant Views">
-<meta property="og:title" content="The AI trade">
+<meta property="og:title" content="Inside the AI Trade">
 <meta property="og:description" content="An interactive map of the AI supply chain: who designs and makes the chips, who builds and powers the data centres, and who sells AI to everyone else.">
 <meta property="og:url" content="https://variantviews.com/ai-trade/">
 <meta property="og:image" content="https://variantviews.com/ai-trade/preview.png">
@@ -32,7 +32,7 @@
   <div class="wrap top-row">
     <div class="brand-wrap">
       <div class="brand-row">
-        <a class="ai-btn" href="./" aria-current="page" aria-label="The AI trade">AI</a>
+        <a class="ai-btn" href="./" aria-current="page" aria-label="Inside the AI Trade">AI</a>
         <a class="brand" href="../" aria-label="Variant Views home">
           <svg class="brand-mark" viewBox="0 0 50.7 16" aria-hidden="true">
             <polygon class="bm-d" points="8,2.25 12,8 8,13.75 4,8"/>
@@ -52,7 +52,7 @@
 </header>
 
 <main id="main" class="ait-app">
-  <h1 class="vh" id="page-title">The AI trade</h1>
+  <h1 class="ait-title">Inside the AI Trade</h1>
 
   <div class="ait-bar" role="toolbar" aria-label="Map controls">
     <button type="button" class="ait-btn" id="btn-search" aria-label="Search companies" aria-expanded="false" aria-controls="search-box">
@@ -62,10 +62,6 @@
     <button type="button" class="ait-btn" id="btn-lines" aria-pressed="true" aria-label="Arrows">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="17" r="2.2"/><circle cx="19" cy="7" r="2.2"/><path d="M7 15.5C10 9 14 13 17 8.5"/></svg>
       <span class="t">Arrows</span><span class="ait-switch" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="ait-btn" id="btn-hints" aria-pressed="true" aria-label="Hints">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg>
-      <span class="t">Hints</span><span class="ait-switch" aria-hidden="true"></span>
     </button>
     <button type="button" class="ait-btn" id="btn-follow" aria-pressed="false" aria-label="Follow a chip">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="8" rx="1.5"/><path d="M10 4v2M14 4v2M10 18v2M14 18v2M4 10h2M4 14h2M18 10h2M18 14h2"/></svg>
@@ -80,10 +76,7 @@
 
   <div class="ait-search" id="search-box" hidden></div>
 
-  <div class="ait-introline" id="intro-line" hidden></div>
-  <nav class="ait-crumbs" aria-label="Where you are"><ol id="crumbs"></ol></nav>
   <p class="vh" id="announce" role="status" aria-live="polite"></p>
-  <p class="ait-hint" id="hint"></p>
 
   <div class="ait-body" id="map-view">
     <section class="ait-stage" id="stage" aria-label="Map">

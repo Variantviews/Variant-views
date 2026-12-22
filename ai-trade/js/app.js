@@ -1,11 +1,11 @@
 /* AI trade page: state and navigation.
-   path: the scenes from the landscape down to the one shown, for the breadcrumbs.
+   path: the scenes from the landscape down to the one shown.
    selected: the clicked object, which the panel describes, the stage outlines and the lines start from. */
 (function () {
   'use strict';
   const A = window.AIT;
   const app = (A.app = {});
-  const state = { path: ['landscape'], selected: null, lines: true, hints: true, hintFaded: false, 
+  const state = { path: ['landscape'], selected: null, lines: true, 
     features: { ownership: 'own', routes: null } };
   app.state = state;
 
@@ -25,44 +25,44 @@
     A.intro.init();
     fitStage();
     window.addEventListener('resize', fitStage);
-    // anything above the map changing height (a breadcrumb or hint wrapping, the introduction closing) re-fits it
+    // anything above the map changing height re-fits it
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(() => fitStage());
-      ['.ait-bar', '.ait-crumbs', '#hint', '#intro-line', 'header'].forEach((q) => { const el = document.querySelector(q); if (el) ro.observe(el); });
+      ['.ait-bar', 'header'].forEach((q) => { const el = document.querySelector(q); if (el) ro.observe(el); });
     }
     A.follow.init();
     window.addEventListener('hashchange', fromAddress);
     controls();
     document.addEventListener('keydown', onKey);
     await A.stage.show('landscape', ['landscape']);
-    crumbs();
-    hint();
     A.panel.home();
-    A.intro.maybeShow();
     // the address names a scene, a part, a card or a stop; otherwise returning readers open on the scene they last looked at
     const asked = decodeURIComponent(location.hash.slice(1));
     if (!(asked && await applyAddress(asked))) {
       const start = A.D.scene(A.remember('scene') || '') ? A.remember('scene') : null;
       if (start && start !== 'landscape') await app.go(start);
     }
+    if (!asked) A.intro.maybeShow();              // not over something a link led to
   };
 
-  /* On laptops the map takes the height of the screen below what sits above it (header, buttons, breadcrumbs, the
+  /* On laptops the map takes the height of the screen below what sits above it (the header; on phones the buttons too, and the
      one-line introduction), so the whole scene is in view on arrival */
-  // on phones the introduction and the hint move over the top of the map, so the map gets the screen below the buttons
-  let noteHome = null;
-  function placeNotes() {
-    const intro = document.getElementById('intro-line'), hint = document.getElementById('hint'), map = document.getElementById('map-view');
-    if (!noteHome) { noteHome = [document.createComment('intro'), document.createComment('hint')]; intro.before(noteHome[0]); hint.before(noteHome[1]); }
-    const over = A.sheet.isPhone();
-    if (over && hint.parentNode !== map) { map.prepend(hint); map.prepend(intro); }
-    if (!over && hint.parentNode === map) { noteHome[0].after(intro); noteHome[1].after(hint); }
-    intro.classList.toggle('is-over', over);
-    hint.classList.toggle('is-over', over);
+  /* On laptops the buttons lie over the top of the map, Back first among them, so they stay at hand while the map fills
+     the screen; the search box opens just below them. On phones, where the map is small,
+     the buttons and the search box stay above it, and Back sits on the map. */
+  let barHome = null;
+  function placeBar() {
+    const get = (id) => document.getElementById(id), map = get('map-view'), bar = document.querySelector('.ait-bar'), search = get('search-box'), back = get('btn-back');
+    if (!barHome) { barHome = document.createComment('buttons'); bar.before(barHome); }
+    const over = !A.sheet.isPhone();
+    if (over && bar.parentNode !== map) { map.prepend(bar, search); bar.prepend(back); }
+    if (!over && bar.parentNode === map) { barHome.after(bar, search); get('viewport').after(back); }
+    bar.classList.toggle('is-over', over);
+    search.classList.toggle('is-over', over);
   }
   let wasPhone = A.sheet.isPhone();
   function fitStage() {
-    placeNotes();
+    placeBar();
     A.overlay.uiChanged && A.overlay.uiChanged();
     const body = document.body;
     body.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');   // a scrollbar's width
@@ -226,7 +226,6 @@
     state.selected = null;
     // a teleport (Follow a chip) goes straight there in one cut; any other journey follows the map step by step
     const teleport = !!(how && how.teleport);
-    if (!document.getElementById('intro-line').hidden) A.intro.hideLine();     // going somewhere: the introduction steps aside
     const hops = teleport ? [path] : planHops(state.path, path);
     if (!hops.length || hops[hops.length - 1].join('/') !== path.join('/')) hops.push(path);
     if (teleport) { A.camera.quick = true; A.stage.teleporting(true); }
@@ -242,10 +241,7 @@
     A.panel.travelling(null);
     if (A.stage.active() !== sceneId) return;          // the scene could not be loaded
     state.path = path;
-    state.hintFaded = false;
     state.features.routes = null;
-    crumbs();
-    hint();
     sceneNote();
     backButton();
     if (!(how && how.fromAddress)) toAddress(sceneId);
@@ -264,7 +260,7 @@
       if (s.kind === 'district') A.panel.open({ type: 'district', id: s.district });
       else if (s.kind === 'landscape') A.panel.home();
       else {
-        // a close-up reached another way (a breadcrumb) shows the card of the thing that opens it
+        // a close-up reached another way (a link) shows the card of the thing that opens it
         const opener = (s.openedBy || []).find((oid) => path.includes(A.D.obj(oid).scene)) || (s.openedBy || [])[0];
         if (opener) A.panel.open(viewFor(opener));
       }
@@ -315,7 +311,6 @@
     opts = opts || {};
     const o = A.D.obj(oid);
     if (!o) return;
-    setTimeout(crumbs, 0);
     if (o.scene !== app.current()) {
       await app.go(o.scene, opts.teleport ? { teleport: true } : undefined);
       if (app.current() !== o.scene) return;
@@ -324,10 +319,8 @@
     state.selected = oid;
     A.stage.select(oid);
     A.overlay.setSelected(oid);
-    fadeHint();
     chooseSide(oid);
     // the first selection means the reader has started: the one-line introduction steps aside (it floats over the map on phones)
-    if (!document.getElementById('intro-line').hidden && opts.from !== 'address') A.intro.hideLine();
     A.panel.open(opts.view || viewFor(oid), { full: opts.from === 'panel' || !!opts.full });
     if (!opts.noKeep) keepInView(oid, true); else A.overlay.settleFor(null);
   };
@@ -362,11 +355,9 @@
   };
 
   app.deselect = function () {
-    setTimeout(crumbs, 0);
     state.selected = null;
     A.stage.select(null);
     A.overlay.setSelected(null);
-    fadeHint();
     if (!A.panel.isOpen()) return;        // a closed panel stays closed
     const s = A.D.scene(app.current());
     if (s.kind === 'district') A.panel.open({ type: 'district', id: s.district });
@@ -404,7 +395,6 @@
 
   /* The close button: the card goes, the selection and its lines go with it */
   app.closePanel = function () {
-    setTimeout(crumbs, 0);
     state.selected = null;
     A.stage.select(null);
     A.overlay.setSelected(null);
@@ -500,8 +490,8 @@
   /* The part of the map not covered by the card, the walk's card or the phone's sheet */
   function openArea(tourSide) {
     const size = A.camera.size(), stage = document.getElementById('viewport').getBoundingClientRect();
-    // (only the part of the map inside the window counts)
-    let left = 0, right = size.w, top = Math.max(0, Math.min(size.h - 200, -stage.top)), bottom = Math.max(200, Math.min(size.h, window.innerHeight - stage.top));
+    // (only the part of the map inside the window counts, below the buttons lying over its top)
+    let left = 0, right = size.w, top = Math.max(0, Math.min(size.h - 200, -stage.top)) + (A.sheet.isPhone() ? 0 : 58), bottom = Math.max(200, Math.min(size.h, window.innerHeight - stage.top));
     if (A.sheet.isPhone()) {
       if (A.sheet.state() !== 'peek' && A.sheet.state() !== 'closed') bottom = Math.max(90, Math.min(size.h, document.getElementById('panel').getBoundingClientRect().top - stage.top));
     } else if (A.panel.isOpen()) {
@@ -609,22 +599,6 @@
     backTo = null;
   };
 
-  /* ---------- breadcrumbs */
-  function crumbs() {
-    const ol = document.getElementById('crumbs');
-    ol.replaceChildren();
-    const sel = state.selected && A.D.obj(state.selected);
-    state.path.forEach((sid, i) => {
-      const name = A.D.scene(sid).name;
-      const last = i === state.path.length - 1;
-      // the scene on screen is a link too while something is selected in it: back to the whole scene
-      ol.appendChild(A.h('li', null, last && !sel
-        ? A.h('span', { 'aria-current': 'location' }, name)
-        : A.h('button', { type: 'button', onclick: () => (last ? app.closePanel() : app.go(sid)) }, name)));
-    });
-    if (sel) ol.appendChild(A.h('li', { class: 'crumb-sel' }, A.h('span', { 'aria-current': 'location' }, A.D.titleOf(state.selected))));
-  }
-
   /* ---------- the scene note: where a district scene simplifies reality. A caption under the map on desktop, so it
      never covers the art; on phones the district's card carries it, since the page under the map is behind the sheet. */
   function sceneNote() {
@@ -634,21 +608,6 @@
   }
   app.sceneNote = () => (A.D.strings.sceneNotes || {})[app.current()] || null;
 
-  /* ---------- hints: one per scene, fading after the first click there */
-  function hint() {
-    const el = document.getElementById('hint');
-    el.textContent = A.touchWords(A.D.strings.hints[app.current()] || '');
-    el.hidden = !state.hints;
-    el.classList.toggle('is-faded', state.hintFaded);
-    // over the map (phones) it shows for a few seconds on each new scene, then fades
-    el.classList.remove('is-shown'); void el.offsetWidth; el.classList.add('is-shown');
-  }
-  function fadeHint() {
-    if (state.hintFaded) return;
-    state.hintFaded = true;
-    document.getElementById('hint').classList.add('is-faded');
-  }
-
   /* ---------- the row of buttons and the zoom buttons */
   function controls() {
     const lines = document.getElementById('btn-lines');
@@ -656,15 +615,6 @@
       state.lines = !state.lines;
       lines.setAttribute('aria-pressed', String(state.lines));
       A.overlay.setLinesOn(state.lines);
-    });
-    const hints = document.getElementById('btn-hints');
-    state.hints = A.remember('hints') !== 'off';
-    hints.setAttribute('aria-pressed', String(state.hints));
-    hints.addEventListener('click', () => {
-      state.hints = !state.hints;
-      hints.setAttribute('aria-pressed', String(state.hints));
-      A.remember('hints', state.hints ? 'on' : 'off');
-      hint();
     });
     const about = document.getElementById('btn-about');
     about.addEventListener('click', () => A.intro.open(about));

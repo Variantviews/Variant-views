@@ -86,11 +86,12 @@
     const cy = o.restLow ? b.y + b.h + mg.bottom / k - H / 2 / k : b.y + b.h / 2 - (mg.top - mg.bottom) / 2 / k;
     return { cx: b.x + b.w / 2 + (mg.left - mg.right) / 2 / k, cy, k };
   };
-  C.fitFor = function (b, pad) {
+  C.fitFor = function (b, pad, above) {
     if (sceneOpts && sceneOpts.margins && b === box) return C.fitBox(b, sceneOpts);
     const p = pad === undefined ? 14 : pad;
-    const k = Math.min((W - 2 * p) / b.w, (H - 2 * p) / b.h);
-    return { cx: b.x + b.w / 2, cy: b.y + b.h / 2, k: Math.max(k, 0.01) };
+    const up = above === undefined ? (sceneOpts && sceneOpts.high) || 0 : above;       // room above a scene for the buttons over the map (laptops)
+    const k = Math.max(Math.min((W - 2 * p) / b.w, (H - 2 * p - up) / b.h), 0.01);
+    return { cx: b.x + b.w / 2, cy: b.y + b.h / 2 - up / 2 / k, k };
   };
 
   /* how much further down the scene can still be scrolled, in pixels */
@@ -133,17 +134,21 @@
       : axisRoom(c.cx, box.x - mL - leftRoom / k, box.x + box.w + mR, vw, fx, cardRoom.right / k + fx);
     // below a scene there are 30 pixels more than at its other walls, whether or not a card is open (cards never cover
     // the map's foot, so the card's extra freedom is for the sides and top); where the scene rests does not change
+    const high = (sceneOpts && sceneOpts.high) || 0;
     const lowRoom = !bottomRoom && sceneOpts && sceneOpts.low ? sceneOpts.low / k : 0;
-    let cy = axisRoom(c.cy, box.y - mT - topRoom / k, box.y + box.h + mB + bottomRoom / k, vh, cardRoom.top / k + fy, lowRoom);
+    let cy = axisRoom(c.cy, box.y - mT - (topRoom + high) / k, box.y + box.h + mB + bottomRoom / k, vh, cardRoom.top / k + fy, lowRoom);
     // the landscape rests on its bottom margin when it is shorter than the map: any spare height goes above it
     if (sceneOpts && sceneOpts.restLow && !bottomRoom && (box.h + mT + mB) * k <= H) cy = box.y + box.h + mB - vh / 2;
     // A district scene has a fixed frame round it, drawn on the map: the same place at every zoom, with or without a card
     // open. Where the view is wider than the frame allows, the scene rests in the middle, as it opens
     const fr = sceneOpts && !bottomRoom && sceneOpts.frame;
     if (fr) {
-      const hold = (v, lo, hi, view, rest) => Math.min(Math.max(v, Math.min(lo + view / 2, rest)), Math.max(hi - view / 2, rest));
-      return { cx: hold(c.cx, box.x - fr.left - (leftRoom + cardRoom.left) / k, box.x + box.w + fr.right + cardRoom.right / k, vw, box.x + box.w / 2),
-        cy: hold(c.cy, box.y - fr.top - (topRoom + cardRoom.top) / k, box.y + box.h + fr.bottom, vh, box.y + box.h / 2), k };
+      // (some: movement either way that is always allowed, however wide the view)
+      const hold = (v, lo, hi, view, rest, some) => Math.min(Math.max(v, Math.min(lo + view / 2, rest - some)), Math.max(hi - view / 2, rest + some));
+      // a scene much narrower than the window (AI and cloud) moves sideways too as soon as it is zoomed in, by as much as it has grown
+      const grown = box.w * 0.5 * Math.min(0.4, Math.max(0, k / fitK - 1));
+      return { cx: hold(c.cx, box.x - fr.left - (leftRoom + cardRoom.left) / k, box.x + box.w + fr.right + cardRoom.right / k, vw, box.x + box.w / 2, grown),
+        cy: hold(c.cy, box.y - fr.top - (topRoom + high + cardRoom.top) / k, box.y + box.h + fr.bottom, vh, box.y + box.h / 2 - high / 2 / k, 0), k };
     }
     if (box.h + 2 * m <= vh && bottomRoom) cy = Math.min(Math.max(c.cy, box.y + box.h / 2 - vh * 0.1), box.y + box.h / 2 + bottomRoom / k);
     return { cx, cy, k };
