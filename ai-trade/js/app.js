@@ -491,7 +491,7 @@
   function openArea(tourSide) {
     const size = A.camera.size(), stage = document.getElementById('viewport').getBoundingClientRect();
     // (only the part of the map inside the window counts, below the buttons lying over its top)
-    let left = 0, right = size.w, top = Math.max(0, Math.min(size.h - 200, -stage.top)) + (A.sheet.isPhone() ? 0 : 58), bottom = Math.max(200, Math.min(size.h, window.innerHeight - stage.top));
+    let left = 0, right = size.w, top = Math.max(0, Math.min(size.h - 200, -stage.top)) + (A.sheet.isPhone() ? 0 : A.rowH() + 18), bottom = Math.max(200, Math.min(size.h, window.innerHeight - stage.top));
     if (A.sheet.isPhone()) {
       if (A.sheet.state() !== 'peek' && A.sheet.state() !== 'closed') bottom = Math.max(90, Math.min(size.h, document.getElementById('panel').getBoundingClientRect().top - stage.top));
     } else if (A.panel.isOpen()) {

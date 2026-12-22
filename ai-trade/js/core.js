@@ -144,4 +144,7 @@
       .replace(/(href)="#([^"]+)"/g, (m, attr, id) => (rename.has(id) ? attr + '="#' + p + id + '"' : m))
       .replace(/url\(#([^)]+)\)/g, (m, id) => (rename.has(id) ? 'url(#' + p + id + ')' : m));
   }
+
+  /* The height of the buttons over the map (page.css, --row) */
+  A.rowH = () => (window.matchMedia('(min-width: 1000px)').matches ? 60 : 40);
 })();

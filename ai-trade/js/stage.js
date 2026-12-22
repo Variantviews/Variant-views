@@ -305,7 +305,7 @@
   }
   /* How a scene is fitted and how far it can be moved. Phones and laptops differ, so this is set again if the window
      crosses from one layout to the other (St.relayout) */
-  const roomAbove = (sid) => (A.sheet.isPhone() || sid === 'landscape' ? 0 : ['closeup', 'popup'].includes(A.D.scene(sid).kind) ? 24 : 44);      // for the buttons over the map
+  const roomAbove = (sid) => (A.sheet.isPhone() || sid === 'landscape' ? 0 : ['closeup', 'popup'].includes(A.D.scene(sid).kind) ? A.rowH() - 16 : A.rowH() + 4);      // for the buttons over the map
   function limitsOf(sid) {
     const sc = A.D.scene(sid), panel = sc.kind === 'closeup' || sc.kind === 'popup';
     A.camera.setBottomRoom(A.sheet.isPhone() ? A.camera.size().h * 0.5 : 0);      // on phones, room to lift things above the sheet
@@ -408,7 +408,7 @@
   /* The close-up and pop-up panels: inset from the stage's edge on desktop, filling it on phones */
   St.inset = () => (A.D.scene(active || 'landscape').kind === 'closeup' || A.D.scene(active || 'landscape').kind === 'popup')
     ? (A.sheet.isPhone() ? 0 : 40) : 0;
-  St.insetTop = () => (St.inset() ? 64 : 0);      // (below the buttons over the map)
+  St.insetTop = () => (St.inset() ? A.rowH() + 24 : 0);      // (below the buttons over the map)
   /* Whether a point on screen is over the map's art: a drawn shape of the scene on show, a name, a line's words or an
      arrow's tag, or an open close-up's panel. The empty page round the island, and the dimmed scene behind a close-up,
      are not. */
