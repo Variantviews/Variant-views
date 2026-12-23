@@ -388,18 +388,18 @@
 
   /* Open a relationship card from the map. key marks the line or exit arrow to highlight while it is open. */
   function openCard(view) {
-    // a line or arrow card keeps the size of the card showing: from the map that is the small card
-    const cur = A.panel.current(), keep = { keepSize: true };
+    const cur = A.panel.current(), keep = { fromMap: true };
     if (!A.panel.isOpen() || cur.type === 'home') A.panel.open(view);
     else if (cur.type === 'line' || cur.type === 'link' || cur.type === 'exits') { A.panel.back(); A.panel.push(view, keep); }
     else A.panel.push(view, keep);
     A.overlay.setSelectedLine(view.key);
+    if (state.selected && !A.panel.isCompact()) keepInView(state.selected);      // clear of the whole card
   }
   app.openLine = (lineId, key) => openCard({ type: 'line', id: lineId, key: key || lineId });
   app.openLink = (linkId, key) => openCard({ type: 'link', id: linkId, key });
   app.openExits = (view, key) => openCard(Object.assign({ key }, view));
 
-  /* A double-click on a part or an arrow: its small card opens out into the whole one */
+  /* A double-click where the card started small (during Follow a chip): it opens out into the whole one */
   app.expandCard = function () { if (A.panel.isOpen() && A.panel.isCompact()) A.panel.toggleSize(); };
 
   /* The close button: the card goes, the selection and its lines go with it */
@@ -459,6 +459,10 @@
   }
   function panelChanged(view, title, sizeOnly) {
     document.querySelector('.ait-body').classList.toggle('has-card', view.type !== 'closed');
+    // a card whose name is not on the map lends it to the selected tag while it is open: "Gas turbines and engines · in Power plants"
+    const n = view.type === 'layer' ? view.id : view.type === 'company' ? view.layer : null, at = state.selected;
+    const place = n && at && A.D.layer(n) && (A.D.layer(n).home === at || A.D.layer(n).objects.includes(at)) ? A.D.placeOf(n, at) : null;
+    A.overlay.nameAs(place ? at : null, place && A.D.layer(n).name);
     cardRoom();                                          // before anything moves the selection clear of the card
     // names, words and tags step out from under the card as soon as it opens, grows, shrinks or closes: the card's
     // stored area is cleared at once, and measured again once the card has settled
@@ -566,14 +570,29 @@
     const run = () => {
       const b = A.stage.screenBox(oid);
       if (!b) { settle(null); return; }
-      const r = openArea(), pad = 16;
-      if (b.x > r.left + pad && b.x + b.w < r.right - pad && b.y > r.top + pad && b.y + b.h < r.bottom - pad) { settle(null); return; }
-      const cam = A.camera.get(), u = b.units;
-      const k = Math.min(cam.k, (r.right - r.left - 2 * pad) / u.width, (r.bottom - r.top - 2 * pad) / u.height);
-      const target = { cx: u.x + u.width / 2 - ((r.left + r.right) / 2 - r.size.w / 2) / k,
-        cy: u.y + u.height / 2 - ((r.top + r.bottom) / 2 - r.size.h / 2) / k, k };
-      settle(target);
-      A.camera.fly(target, 380);
+      const cam = A.camera.get(), r = openArea(), pad = 16;
+      // the view with a box (scene units) in the middle of the open part, no closer than now
+      const view = (u, edge, least) => {
+        const k = Math.max(least, Math.min(cam.k, (r.right - r.left - 2 * edge) / u.width, (r.bottom - r.top - 2 * edge) / u.height));
+        return { cx: u.x + u.width / 2 - ((r.left + r.right) / 2 - r.size.w / 2) / k, cy: u.y + u.height / 2 - ((r.top + r.bottom) / 2 - r.size.h / 2) / k, k };
+      };
+      const go = (target) => { settle(target); A.camera.fly(target, 380); };
+      const inside = b.x > r.left + pad && b.x + b.w < r.right - pad && b.y > r.top + pad && b.y + b.h < r.bottom - pad;
+      // a whole card covers a third of the map: the parts the arrows lead to come out from under it too, if they and the
+      // selection fit beside it without zooming out much
+      const whole = !A.sheet.isPhone() && A.panel.isOpen() && !A.panel.isCompact() && state.lines && oid === state.selected;
+      const ends = whole ? A.overlay.partners() : [];
+      if (ends.length) {
+        const x0 = Math.min(b.units.x, ...ends.map((p) => p[0])), y0 = Math.min(b.units.y, ...ends.map((p) => p[1]));
+        const x1 = Math.max(b.units.x + b.units.width, ...ends.map((p) => p[0])), y1 = Math.max(b.units.y + b.units.height, ...ends.map((p) => p[1]));
+        const edge = 64, at = ends.map(([x, y]) => A.camera.toScreen(x, y));
+        const clear = at.every(([x, y]) => x > r.left + edge && x < r.right - 30 && y > r.top + 10 && y < r.bottom - 20);
+        if (inside && clear) { settle(null); return; }
+        const least = Math.max(A.camera.limits().minK, cam.k * 0.78), u = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, t = view(u, edge, least);
+        if (u.width * t.k <= r.right - r.left - edge && u.height * t.k <= r.bottom - r.top - 40) { go(t); return; }
+      }
+      if (inside) { settle(null); return; }
+      go(view(b.units, pad, 0));
     };
     // on phones, wait for the sheet to rise first
     if (A.sheet.isPhone()) setTimeout(run, 320); else requestAnimationFrame(run);

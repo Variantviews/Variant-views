@@ -34,21 +34,25 @@
     input.addEventListener('keydown', onKey);
     btn.addEventListener('click', () => (box.hidden ? S.open() : S.close()));
     document.addEventListener('pointerdown', (e) => {
-      if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) hideList();
+      if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) S.close(true);
     });
   };
 
   S.open = function () {
     box.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
+    // every search starts from scratch
+    input.value = '';
+    chooser = null;
+    hideList();
     input.focus();
-    if (input.value) run();
   };
-  S.close = function () {
+  /* quietly: a click elsewhere closes it, and keeps the keyboard where the click went */
+  S.close = function (quietly) {
     box.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
     hideList();
-    btn.focus();
+    if (quietly !== true) btn.focus();
   };
   function hideList() {
     list.replaceChildren();
@@ -110,6 +114,8 @@
     if (i < 0) return [name];
     return [name.slice(0, i), h('mark', null, name.slice(i, i + q.length)), name.slice(i + q.length)];
   }
+  /* where a layer is, with what the map calls the place when that is not the layer's own name */
+  function whereIs(L) { const at = A.D.placeOf(L.id); return 'In ' + A.D.district(L.district).name + (at && at !== A.D.district(L.district).name ? ', at ' + at : ''); }
   function layerNames(c) { return c.layers.map((e) => A.D.layer(e.layer).name).join(', '); }
   function draw() {
     list.replaceChildren();
@@ -118,7 +124,7 @@
       list.appendChild(h('li', { class: 'ait-result-head', role: 'presentation' }, chooser.name + ' appears in several layers. Which one?'));
       chooser.layers.forEach((e, i) => {
         const L = A.D.layer(e.layer);
-        list.appendChild(option(i, [h('span', { class: 'r-name' }, L.name), h('span', { class: 'r-sub' }, A.D.district(L.district).name)],
+        list.appendChild(option(i, [h('span', { class: 'r-name' }, L.name), h('span', { class: 'r-sub' }, whereIs(L))],
           () => choose({ kind: 'company', c: chooser }, L.id)));
       });
       results = chooser.layers.map((e) => ({ kind: 'pick', layer: e.layer }));
@@ -129,7 +135,7 @@
       results.forEach((r, i) => {
         const kids = r.kind === 'company'
           ? [h('span', { class: 'r-name' }, h('span', null, marked(r.c.name)), r.c.private ? h('span', { class: 'tag' }, 'Private') : null), h('span', { class: 'r-sub' }, layerNames(r.c))]
-          : r.kind === 'layer' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.L.name))), h('span', { class: 'r-sub' }, 'Layer in ' + A.D.district(r.L.district).name)]
+          : r.kind === 'layer' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.L.name))), h('span', { class: 'r-sub' }, whereIs(r.L))]
           : r.kind === 'district' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.d.name))), h('span', { class: 'r-sub' }, 'District')]
           : [h('span', { class: 'r-name' }, h('span', null, marked(r.g.name))), h('span', { class: 'r-sub' }, 'Area in ' + A.D.district(r.g.district).name)];
         list.appendChild(option(i, kids, () => choose(r)));
@@ -181,10 +187,5 @@
     finish();
     A.app.showCompany(c.id, layerId || c.layers[0].layer);
   }
-  function finish() {
-    chooser = null;
-    hideList();
-    box.hidden = true;
-    btn.setAttribute('aria-expanded', 'false');
-  }
+  function finish() { chooser = null; S.close(true); }
 })();

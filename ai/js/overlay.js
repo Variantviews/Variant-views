@@ -30,8 +30,21 @@
   /* Arrows, their words and tags are drawn afresh whenever the map changes. If that happens between pressing and
      releasing the mouse, the browser sends no click, so the press is remembered and answered here instead */
   const keyAt = (e) => { const t = e && e.closest && e.closest('.ll, .xt, .ln-hit'); return t ? t.dataset.key || (t.parentNode.dataset && t.parentNode.dataset.key) || null : null; };
-  let press = null;
+  let press = null, onName = null;
   O.watchPresses = function () {
+    // A name shown only while the mouse is over its part can go as the button is pressed, and the click would land on the
+    // ground behind it and clear the selection: a press on a name is that name's, wherever the name is by the release
+    document.addEventListener('mousedown', (e) => { const l = e.button === 0 && e.target.closest && e.target.closest('.lbl:not(.is-stage)'); onName = l ? { el: l, x: e.clientX, y: e.clientY } : null; }, true);
+    document.addEventListener('mouseup', (e) => {
+      const n = onName;
+      onName = null;
+      if (!n || e.detail > 1 || A.camera.lastPointer === 'touch' || Math.hypot(e.clientX - n.x, e.clientY - n.y) > 6 || !document.contains(n.el)) return;
+      if (e.target.closest && e.target.closest('.lbl') === n.el) return;        // still there: the browser sends its click
+      const swallow = (c) => { if (c.isTrusted) { c.stopPropagation(); c.preventDefault(); } };
+      document.addEventListener('click', swallow, true);
+      setTimeout(() => document.removeEventListener('click', swallow, true), 60);
+      n.el.click();
+    }, true);
     document.addEventListener('mousedown', (e) => { press = e.button === 0 && keyAt(e.target) ? { el: e.target, key: keyAt(e.target) } : null; }, true);
     document.addEventListener('mouseup', (e) => {
       const p = press;
@@ -68,7 +81,7 @@
     selected = hovered = selectedLine = route = null;
     plan = null; planFor = '';
     labelLayer.replaceChildren();
-    labels = [];
+    labels = []; namedAs = null;
     const D = A.D;
     const point = (id) => { const c = svg.querySelector('#' + CSS.escape(id)); return c ? [+c.getAttribute('cx'), +c.getAttribute('cy')] : null; };
     for (const [id, o] of Object.entries(D.objects)) {
@@ -83,7 +96,7 @@
         type: 'button', class: 'lbl is-' + kind, dataset: { id, d: D.districtOfObject(id) },
         // the selected name of something with an inside reads "Go inside": pressing it goes in
         onclick: (e) => { e.stopPropagation(); if (inside && selected === id && !A.follow.isActive()) A.stage.enter(id); else A.stage.tap(id); },
-      }, kind === 'district' ? A.h('span', { class: 'sw', 'aria-hidden': 'true' }) : null, o.label,
+      }, kind === 'district' ? A.h('span', { class: 'sw', 'aria-hidden': 'true' }) : null, A.h('span', { class: 'lbl-name' }, o.label), A.h('span', { class: 'lbl-in' }),
       inside ? A.h('span', { 'aria-hidden': 'true', class: 'lbl-look', html: '<svg class="lbl-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>' }) : null,
       inside ? A.h('span', { 'aria-hidden': 'true', class: 'lbl-go', html: 'Go inside<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' }) : null);
       if (inside) el.setAttribute('aria-label', o.label + ', has an inside');
@@ -139,7 +152,20 @@
   }
   function measure() { labels.forEach((L) => { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }); }
 
+  // with something selected, a name shown by pointing at its part stays a moment after the mouse leaves the part, so the
+  // mouse can get to the name
+  let linger = null, lingerEnd = 0, pointedAt = 0;
+  const pointed = (id) => id === hovered || id === linger;
   O.setHover = function (id) {
+    // (only one the mouse rested on: sweeping across the map does not leave a trail of names)
+    const now = performance.now(), rested = now - pointedAt > 90;
+    if (hovered !== id) pointedAt = now;
+    if (hovered && hovered !== id && selected && hovered !== selected && rested) {
+      linger = hovered;
+      clearTimeout(lingerEnd);
+      lingerEnd = setTimeout(() => { linger = null; O.update(); }, 450);
+    }
+    if (id === linger) linger = null;
     hovered = id;
     labels.forEach((L) => L.el.classList.toggle('is-hover', L.id === id));
     O.update();
@@ -156,6 +182,23 @@
     });
     computeLines();
     O.update();
+  };
+  /* A tag shows the open card's name when that differs from its own, with its own after it; null puts every tag back */
+  let namedAs = null;
+  O.nameAs = function (id, text) {
+    const key = id ? id + '|' + text : null;
+    if (key === namedAs) return;
+    namedAs = key;
+    labels.forEach((L) => {
+      const own = A.D.obj(L.id), on = L.id === id;
+      if (!own || (!on && !L.el.classList.contains('is-as'))) return;
+      L.el.classList.toggle('is-as', on);
+      L.el.querySelector('.lbl-name').textContent = on ? text : own.label;
+      L.el.querySelector('.lbl-in').textContent = on ? '\u00b7 in ' + own.label : '';
+      L.w = L.el.offsetWidth; L.h = L.el.offsetHeight;
+    });
+    plan = null; planFor = '';
+    if (svg) O.update();
   };
   O.setLinesOn = function (on) { linesOn = on; computeLines(); O.update(); };
   O.setRoute = function (r) { route = r; computeLines(); O.update(); };
@@ -212,6 +255,12 @@
   O.shownExits = () => exitGroups.map((g) => ({ place: g.place, toward: g.toward, origin: g.origin || null, key: g.key, label: g.label || null, items: g.items.map((i) => Object.assign({}, i)) }));
   O.openExitFor = (toward) => { const g = exitGroups.find((x) => x.toward === toward); if (g) openExit(g); };
   O.exitGroups = () => exitGroups.slice();
+  /* Where the names of the parts joined to the selection stand, in the scene's units */
+  O.partners = () => {
+    const ids = new Set(shown.flatMap((l) => [l.from, l.to]));
+    ids.delete(selected);
+    return labels.filter((L) => ids.has(L.id)).map((L) => [L.x, L.y]);
+  };
 
   /* ---------- the selected object's lines and exits */
   function computeLines() {
@@ -387,10 +436,10 @@
     // turbine's step labels stay: they explain the picture rather than name a part.)
     const touchOnly = window.matchMedia('(hover: none)').matches;
     const isQuiet = (L) => !!(selected && linesOn && L.kind !== 'stage' && L.id !== selected && !ends.has(L.id) &&
-      L.id !== hovered && L.el !== document.activeElement);
+      !pointed(L.id) && L.el !== document.activeElement);
     // a name showing only because the mouse is on its part (or the keyboard has reached it) comes after everything else,
     // so pointing at things never moves the arrows, names and labels already there
-    const isExtra = (L) => !!(selected && linesOn && L.kind !== 'stage' && L.id !== selected && !ends.has(L.id) && (L.id === hovered || L.el === document.activeElement));
+    const isExtra = (L) => !!(selected && linesOn && L.kind !== 'stage' && L.id !== selected && !ends.has(L.id) && (pointed(L.id) || L.el === document.activeElement));
     const prio = (L) => (isQuiet(L) ? 10 : isExtra(L) ? 8 : 0) + (L.id === selected ? 0 : L.id === hovered ? 0.5 : ends.has(L.id) ? 1 : L.kind === 'district' ? 2 : opens(L.id) ? 2.5
       : L.kind === 'group' || L.kind === 'stage' ? 3 : 4);
     const fitsIn = (rects, r) => !rects.some((q) => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
@@ -412,7 +461,7 @@
       // an object's name appears once the object is drawn big enough on screen to read; areas always show theirs
       // (a close-up or pop-up has only a handful of parts, each the point of it: their names always show)
       const nearEnough = L.kind !== 'object' || A.stage.inPanel() || L.opens || L.size * cam.get().k >= 46 || L.id === selected ||
-        L.id === hovered || ends.has(L.id) || L.el === document.activeElement;
+        pointed(L.id) || ends.has(L.id) || L.el === document.activeElement;
       const quiet = isQuiet(L), extra = isExtra(L);
       L.el.classList.toggle('is-quiet', quiet && touchOnly);
       if (quiet && !touchOnly) {

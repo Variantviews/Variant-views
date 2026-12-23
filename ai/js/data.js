@@ -95,6 +95,17 @@
     if (!t && o.layer) t = D.layer(o.layer).description;
     return (t || '').split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
   };
+  /* A layer whose card has a name the map does not show (Gas turbines and engines is at Power plants): what the map calls
+     its place, else null. Names that share their telling words count as the same (Lithography machines, Lithography) */
+  const PLAIN = new Set(['and', 'the', 'of', 'for', 'in', 'on', 'ai', 'server', 'chip', 'chips', 'machine', 'machines', 'equipment']);
+  D.placeOf = function (n, oid) {
+    const L = D.layer(n), o = L && D.obj(oid || L.home);
+    if (!o) return null;
+    const words = (t) => (t.toLowerCase().match(/[a-z]+/g) || []).filter((w) => !PLAIN.has(w)).map((w) => w.slice(0, 4));
+    const card = words(L.name), tag = words(o.label);
+    const same = tag.every((w) => card.includes(w)) || card.every((w) => tag.includes(w));
+    return same && o.kind !== 'district' ? null : o.label;
+  };
   D.titleOf = function (oid) {
     const o = D.obj(oid);
     if (!o) return '';

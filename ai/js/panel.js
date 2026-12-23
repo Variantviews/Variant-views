@@ -8,12 +8,12 @@
   const h = A.h;
   const P = (A.panel = {});
   let motion = 'swap';      // how the next card arrives: fwd (deeper), back (returning) or swap (something new)
-  /* Clicking something on the map always shows a small card, just its name. Expanding it shows the whole card for that
-     selection only (and for whatever the reader opens from inside it); the next click on the map shows a small card
-     again. Cards asked for directly (a search result, anything opened from inside a card) open in full. Nothing about
-     the size is remembered. (setMode('full') exists for the browser tests, which read whole cards.) */
+  /* Clicking a component or an arrow opens its whole card. Two kinds start small, as just a name, with an arrow to open
+     them out: a district that can be entered (the reader is usually on the way in), and every card during Follow a chip,
+     whose own card has the words. Nothing about the size is remembered. (setMode('full') exists for the browser tests.) */
   let mode = 'compact';
   let forceFull = false;
+  const startsSmall = (view) => (A.follow && A.follow.isActive()) || (view.type === 'district' && !!A.D.district(view.id).scene);
   let stack = [];
   let body, onChange;
 
@@ -27,11 +27,10 @@
   P.current = () => stack[stack.length - 1] || { type: 'home' };
   P.isOpen = () => open;
   P.open = function (view, opts) {
-    forceFull = !!(opts && opts.full);
+    forceFull = !!(opts && opts.full) || !startsSmall(view);
     motion = 'swap'; stack = [view]; show(); render(); };
   P.isCompact = () => mode === 'compact' && !forceFull && !document.body.classList.contains('is-list');
   P.setMode = function (m) { mode = m; forceFull = false; applyMode(); };
-  P.opensSmall = () => mode === 'compact';        // whether a card opened from the map will be small
   /* the expand button, or a click on the small card's name: this card only */
   P.toggleSize = function () {
     forceFull = P.isCompact();
@@ -52,8 +51,8 @@
   }
   let lastTitle = '';
   P.push = function (view, opts) {
-    // a step deeper opens whole, except from the map, where it keeps the size of the card showing (keepSize)
-    if (!(opts && opts.keepSize)) forceFull = forceFull || mode === 'compact';
+    // a step deeper opens whole; an arrow clicked on the map (fromMap) opens like anything else there
+    forceFull = !(opts && opts.fromMap) || !startsSmall(view);
     if (stack.length) stack[stack.length - 1].scroll = body.scrollTop;      // remembered for the back arrow
     motion = 'fwd'; stack.push(view); show(); render(true); };
   P.back = function () {
