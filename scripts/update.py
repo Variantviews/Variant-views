@@ -4,6 +4,15 @@ Variant Views portfolio tracker.
 Buy-and-hold from the inception date, total return (dividend-adjusted
 prices from Yahoo Finance), everything converted to US dollars.
 Run daily by GitHub Actions; results are written to the data/ folder.
+
+Yahoo sometimes loses prices for a few hours, most often the day that has just
+finished. Each price is therefore looked for in several places, in this order:
+  1. Yahoo's daily prices (asked for in three different ways)
+  2. Yahoo's hourly prices: the last trade of that day
+  3. data/prices.csv: every price received so far, kept by this script
+     (first instead of last, if that day's closing prices had already arrived)
+Official daily prices replace the others as soon as Yahoo has them again. If a day
+still cannot be worked out, the results already saved stay as they are.
 """
 import json
 import math
@@ -31,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOLDINGS = ROOT / "portfolio" / "holdings.csv"
 TRADES = ROOT / "portfolio" / "trades.csv"   # optional: dated switches between positions
 DATA = ROOT / "data"
+SAVED_PRICES = DATA / "prices.csv"           # every price received so far (local currency), to fill Yahoo's gaps
 
 SUFFIX_CCY = {
     ".T": "JPY", ".SW": "CHF", ".L": "GBP", ".DE": "EUR", ".PA": "EUR",
@@ -116,18 +126,88 @@ def fill_from_ticker(prices, syms, want):
     return prices, filled
 
 
-def fx_to_usd(ccy, start):
+def fill_from_hourly(prices, syms, want):
+    """Daily price still missing? Take the last trade of that day from the hourly prices,
+    which Yahoo keeps separately. (In UTC, a trading day has one date on every market used here.)"""
+    try:
+        df = yf.download(syms, period="5d", interval="60m", auto_adjust=True, progress=False, threads=False)
+        close = df["Close"]
+        if isinstance(close, pd.Series):
+            close = close.to_frame(syms[0])
+        idx = pd.to_datetime(close.index)
+        close.index = (idx.tz_convert("UTC").tz_localize(None) if idx.tz is not None else idx).normalize()
+        day = close.groupby(level=0).last()
+    except Exception as e:
+        print(f"Hourly prices not available: {e}")
+        return prices, []
+    if want not in day.index:
+        return prices, []
+    filled = [x for x in syms if x in day and pd.notna(day.loc[want, x])]
+    if filled:
+        prices = prices.reindex(prices.index.union([want]))
+        for x in filled:
+            prices.loc[want, x] = float(day.loc[want, x])
+    return prices, filled
+
+
+def load_saved_prices():
+    try:
+        return pd.read_csv(SAVED_PRICES, index_col="date", parse_dates=["date"]).sort_index()
+    except (OSError, ValueError):
+        return pd.DataFrame(index=pd.DatetimeIndex([]))
+
+
+def fill_from_saved(prices, saved):
+    """Fill gaps with prices received earlier. A gap is filled with the change since the day before
+    rather than the price itself, because Yahoo rescales older prices after a dividend or a split."""
+    filled = {}
+    prices = prices.reindex(prices.index.union(saved.index)).sort_index()
+    for sym in [c for c in saved.columns if c in prices]:
+        old, new = saved[sym].dropna(), prices[sym]
+        if new.notna().sum() == 0:                       # nothing from Yahoo at all: use what was saved
+            prices[sym] = old.reindex(prices.index)
+            if len(old):
+                filled[sym] = len(old)
+            continue
+        first = new.first_valid_index()
+        for day in [d for d in old.index if d > first and pd.isna(new.get(d))]:
+            known = prices[sym].loc[:day].dropna()
+            known = known[known.index.isin(old.index)]
+            if len(known):
+                prices.loc[day, sym] = known.iloc[-1] * old[day] / old[known.index[-1]]
+                filled[sym] = filled.get(sym, 0) + 1
+    return prices, filled
+
+
+def save_prices(prices):
+    DATA.mkdir(exist_ok=True)
+    prices.dropna(how="all").to_csv(SAVED_PRICES, index_label="date", date_format="%Y-%m-%d", float_format="%.8g")
+
+
+def fx_to_usd(ccy, start, saved):
     """Series giving the USD value of one unit of `ccy`."""
-    s = download([f"{ccy}USD=X"], start).iloc[:, 0].dropna()
+    s = pd.Series(dtype=float)
+    for sym, flip in ((f"{ccy}USD=X", False), (f"{ccy}=X", True)):
+        try:
+            s = download([sym], start).iloc[:, 0].dropna()
+            s = 1 / s if flip else s
+        except Exception as e:
+            print(f"Exchange rate {sym} failed: {e}")
+        if not s.empty:
+            break
+    key = f"{ccy}USD=X"
+    if key in saved:
+        s = s.combine_first(saved[key].dropna())
     if s.empty:
-        s = 1 / download([f"{ccy}=X"], start).iloc[:, 0].dropna()
+        raise SystemExit(f"No exchange rate for {ccy}, from Yahoo or saved.")
     return s
 
 
-def saved_day():
-    """The latest day in the results already saved, or None."""
+def saved_day(final=False):
+    """The latest day in the results already saved, or None. final: only if they were saved after the US close."""
     try:
-        return pd.Timestamp(json.loads((DATA / "latest.json").read_text())["as_of"])
+        d = json.loads((DATA / "latest.json").read_text())
+        return None if final and d.get("live") else pd.Timestamp(d["as_of"])
     except (OSError, ValueError, KeyError):
         return None
 
@@ -169,7 +249,17 @@ def main():
     renamed = [RENAMES[s] for s in symbols if s in RENAMES]
 
     start = (inception - timedelta(days=10)).strftime("%Y-%m-%d")
-    prices = download(symbols + renamed + benches, start)
+    saved_prices = load_saved_prices()
+    try:
+        prices = download(symbols + renamed + benches, start)
+    except Exception as e:
+        print(f"Download failed: {e}")
+        prices = pd.DataFrame()
+    if prices.empty or not prices.notna().any().any():
+        print("Yahoo sent no prices at all; the saved results stay as they are.")
+        if saved_day() is not None:
+            warn_if_behind(saved_day())
+        return
 
     # Yahoo sometimes returns too little for a symbol in a big batch download.
     # Retry those one at a time, and log how many prices each symbol has.
@@ -204,10 +294,24 @@ def main():
     stale = [c for c in symbols + renamed + benches
              if c in prices and prices[c].notna().any() and prices[c].last_valid_index() < want
              and c not in RENAMES]
+    own = saved_prices.drop(columns=[c for c in saved_prices if c.endswith("=X")])
+    if stale and saved_day(final=True) == want:          # that day's closing prices arrived earlier: use those
+        prices, filled = fill_from_saved(prices, own)
+        print("Filled from saved closing prices (days per symbol):", filled)
+        stale = [c for c in stale if prices[c].last_valid_index() < want]
     if stale:
         prices, filled = fill_from_ticker(prices, stale, want)
         still = [c for c in stale if prices[c].last_valid_index() < want]
         print(f"Filled {len(filled)} symbols one by one; still behind: {still or 'none'}")
+        if still:
+            prices, filled = fill_from_hourly(prices, still, want)
+            print(f"Filled {len(filled)} from the hourly prices: {filled or 'none'}")
+
+    # Whatever is still missing: prices received on earlier runs
+    prices, filled = fill_from_saved(prices, own)
+    if filled:
+        print("Filled from saved prices (days per symbol):", filled)
+    store = prices.copy()
 
     print("Prices received per symbol:", prices.notna().sum().to_dict())
     print("Latest date per symbol:", {c: str(prices[c].last_valid_index().date()) if prices[c].notna().any() else None
@@ -240,7 +344,10 @@ def main():
 
     # Convert non-USD prices to USD
     for ccy in {currency(s) for s in symbols} - {"USD"}:
-        fx = fx_to_usd(ccy, start).reindex(prices.index).ffill().bfill()
+        rate = fx_to_usd(ccy, start, saved_prices)
+        store = store.reindex(store.index.union(rate.index))
+        store[f"{ccy}USD=X"] = rate
+        fx = rate.reindex(prices.index).ffill().bfill()
         for s in symbols:
             if currency(s) == ccy:
                 prices[s] = prices[s] * fx
@@ -249,8 +356,12 @@ def main():
     # early morning UK time (while Asian markets are trading) adds a half-finished
     # day where most prices are just copied from the day before, so daily changes
     # show as 0%.
+    # A day counts once at least half of the US-listed symbols have a price for it, so one
+    # missing symbol (even SPY) cannot hold back the whole portfolio.
+    save_prices(store)
     prices = prices.sort_index()
-    us_days = prices.index[prices["SPY"].notna()]
+    us_listed = [x for x in symbols + benches if currency(x) == "USD"]
+    us_days = prices.index[prices[us_listed].notna().mean(axis=1) >= 0.5]
     now_ny = pd.Timestamp.now(tz="America/New_York")   # handles US daylight saving
     # Today's prices are used from shortly after the US open (09:30 New York time), so the site
     # shows live values during the session; after the close (16:00) they become the final close.
