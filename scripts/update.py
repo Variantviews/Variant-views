@@ -124,6 +124,24 @@ def fx_to_usd(ccy, start):
     return s
 
 
+def saved_day():
+    """The latest day in the results already saved, or None."""
+    try:
+        return pd.Timestamp(json.loads((DATA / "latest.json").read_text())["as_of"])
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def warn_if_behind(as_of):
+    """If, by the next morning in New York, the latest US close still hasn't arrived,
+    leave a marker so the workflow ends with a red cross (and GitHub emails you)."""
+    now_ny = pd.Timestamp.now(tz="America/New_York")
+    if as_of < expected_us_day() and 6 <= now_ny.hour < 16:
+        msg = f"Data is behind: latest day {as_of.date()}, expected {expected_us_day().date()}"
+        print("WARNING:", msg)
+        Path("/tmp/vv_stale").write_text(msg)
+
+
 def pct(x):
     """Index level (1.0 = start) -> percentage return, JSON-safe."""
     if x is None or (isinstance(x, float) and math.isnan(x)):
@@ -321,6 +339,16 @@ def main():
     for t in thesis_weights.index:
         out[f"Thesis: {t}"] = thesis_values[t] / thesis_weights[t] * 100
 
+    # Never step back a day. Late in the evening New York time, Yahoo often loses the day that
+    # has just finished for a few hours. The results already saved are better than going back
+    # to the day before, so they stay until Yahoo has that day again.
+    saved = saved_day()
+    if saved is not None and hist.index[-1] < saved <= pd.Timestamp(now_ny.date()):
+        print(f"Yahoo only has prices through {hist.index[-1].date()} right now; "
+              f"keeping the saved results for {saved.date()}")
+        warn_if_behind(saved)
+        return
+
     DATA.mkdir(exist_ok=True)
     out.round(4).to_csv(DATA / "performance.csv", index_label="date",
                         date_format="%Y-%m-%d")
@@ -414,13 +442,7 @@ def main():
     with open(DATA / "latest.json", "w") as f:
         json.dump(summary, f, indent=2)
 
-    # Alert: if, by the next morning in New York, the latest US close still hasn't arrived,
-    # leave a marker so the workflow ends with a red cross (and GitHub emails you)
-    now_ny = pd.Timestamp.now(tz="America/New_York")
-    if pd.Timestamp(summary["as_of"]) < expected_us_day() and 6 <= now_ny.hour < 16:
-        msg = f"Data is behind: latest day {summary['as_of']}, expected {expected_us_day().date()}"
-        print("WARNING:", msg)
-        Path("/tmp/vv_stale").write_text(msg)
+    warn_if_behind(last)
     print(f"Updated through {summary['as_of']}: portfolio "
           f"{summary['portfolio_return_pct']}% since {INCEPTION}")
 
