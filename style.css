@@ -303,30 +303,30 @@ footer .author { color: var(--ink); }
 .reading .checkin { max-width: none; margin-top: 0; }
 .reading .checkin > summary { font-size: 16px; padding: 0; }
 
-/* The way to and from the AI page: a small dark pill with an arrow in the tagline's row, well clear of it and past the end of the
-   logo above; green on hover. It can be pressed a little beyond its edges (::before) */
-.tag-row { position: relative; }
-.ai-btn {
-  position: absolute; left: 100%; margin-left: 104px; top: 50%; transform: translateY(-50%);
-  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 12px; border-radius: 999px;
-  background: var(--brand-text, #16202C); color: #FFFFFF; box-shadow: 0 1px 2px rgba(22, 32, 44, 0.18), 0 3px 9px rgba(22, 32, 44, 0.1);
-  font-family: var(--font, "Archivo", "Helvetica Neue", Arial, sans-serif); font-weight: 600; font-size: 12.5px; font-stretch: 100%; letter-spacing: 0.01em; line-height: 1; white-space: nowrap;
-  text-decoration: none; transition: background 0.18s ease, box-shadow 0.18s ease;
+/* The site's two pages, as tabs on the line under the header; the one the reader is on is underlined */
+.tabs { display: flex; justify-content: center; gap: 34px; margin: 4px 0 -1px; }
+.tabs a { display: flex; align-items: center; height: 44px; border-bottom: 2px solid transparent; font-size: 15px; font-weight: 500; color: var(--t-muted); text-decoration: none; white-space: nowrap; transition: color 0.15s ease, border-color 0.15s ease; }
+.tabs a:hover { color: var(--t-text); border-bottom-color: var(--brand-green); }
+.tabs a[aria-current="page"] { color: var(--t-text); font-weight: 600; border-bottom-color: var(--t-text); }
+.top-row:has(.tabs) { padding-bottom: 0; }
+@media (max-width: 480px) { .tabs { gap: 26px; margin-top: 2px; } .tabs a { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tabs a { transition: none; } }
+
+/* The card that leads to the map: beside the portfolio's value where there is room, else below the chart */
+.terminal > .wrap { position: relative; }
+.map-card { display: flex; align-items: center; gap: 12px; margin-top: 28px; padding: 12px 14px; max-width: 460px; border: 1px solid var(--t-rule); border-radius: 14px; background: #FFFFFF; color: var(--t-text); text-decoration: none; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+.map-card:hover { border-color: #9FB0C6; box-shadow: 0 8px 24px rgba(22, 32, 44, 0.12); }
+.map-card img { display: block; flex: none; width: 126px; height: auto; }
+.map-card-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--t-muted); }
+.map-card-title { font-size: 21px; font-weight: 700; font-stretch: var(--cond); line-height: 1.1; color: var(--t-text); }
+.map-card-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-weight: 600; color: var(--brand-green); }
+.map-card-go svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.18s ease; }
+.map-card:hover .map-card-go svg { transform: translateX(3px); }
+@media (min-width: 1000px) {
+  .map-card { position: absolute; right: 24px; top: 4px; width: 404px; box-sizing: border-box; margin: 0; gap: 16px; padding: 14px 18px 14px 14px; }
+  .map-card img { width: 168px; }
+  .map-card-text { gap: 4px; font-size: 14px; }
+  .map-card-title { font-size: 26px; }
+  .quote { min-height: 134px; padding-right: 424px; }
 }
-.ai-btn::before { content: ""; position: absolute; inset: -9px -6px; }
-.ai-btn::after {
-  content: ""; width: 11px; height: 11px; transition: transform 0.18s ease;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 5.5 19.5 12 13 18.5'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.ai-btn:hover { background: var(--brand-green, #0E6E48); box-shadow: 0 1px 2px rgba(22, 32, 44, 0.18), 0 5px 13px rgba(14, 110, 72, 0.26); }
-.ai-btn:hover::after { transform: translateX(2px); }
-/* on the AI page itself: an outline, as this is where the reader already is */
-.ai-btn[aria-current="page"] { padding: 0 12px; background: transparent; color: var(--brand-text, #16202C); box-shadow: inset 0 0 0 1.25px var(--brand-text, #16202C); }
-.ai-btn[aria-current="page"]::after { display: none; }
-@media (max-width: 800px) {
-  /* no room beside the tagline: the button goes under it; on the AI page itself, whose title is right below, it is left out */
-  .tag-row { display: flex; flex-direction: column; align-items: center; }
-  .ai-btn { position: relative; left: auto; top: auto; transform: none; margin: 10px 0 2px; height: 28px; }
-  .ai-btn[aria-current="page"] { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .ai-btn, .ai-btn::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .map-card, .map-card-go svg { transition: none; } }
