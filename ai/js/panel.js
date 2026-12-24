@@ -13,6 +13,12 @@
      whose own card has the words. Nothing about the size is remembered. (setMode('full') exists for the browser tests.) */
   let mode = 'compact';
   let forceFull = false;
+  /* A company's size: pointing at it (or a tap) says what the word means */
+  function sizeTag(c) {
+    const range = (A.D.strings.sizes || {})[c.size], more = c.listing === 'Public' ? 'Market value' : 'Latest known valuation, or an estimate';
+    const b = h('button', { type: 'button', class: 'tag p-size' }, h('span', { class: 'vh' }, 'Size: '), c.size, range ? h('span', { class: 'vh' }, ', ' + range + '. ' + more) : null);
+    return range ? A.gloss.explain(b, c.size, range, more) : b;
+  }
   const startsSmall = (view) => (A.follow && A.follow.isActive()) || (view.type === 'district' && !!A.D.district(view.id).scene);
   let stack = [];
   let body, onChange;
@@ -99,8 +105,6 @@
     body.appendChild(bar);
     if (stack.length > 1) body.appendChild(backButton(stack[stack.length - 2]));
     A.append(body, out.nodes);
-    // a link to what the card shows (the address follows the selection and the card)
-    body.appendChild(copyLink());
     // glossary terms in company cards, layer and area descriptions and relationship cards: first appearance only
     if (A.gloss) { A.gloss.hide(); if (A.gloss.applies(v.type)) A.gloss.mark(body); }
     const t = body.querySelector('.p-title');
@@ -184,20 +188,6 @@
   }
 
   /* Relationships: one entry per line or link, read along its arrow, grouped by direction */
-  function copyLink() {
-    const box = h('p', { class: 'p-link' });
-    const b = h('button', { type: 'button', onclick: async () => {
-      A.app.writeAddress();
-      const url = location.href;
-      try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 2000); }
-      catch (e) {
-        // where copying is not allowed, the link is shown to copy by hand
-        if (!box.querySelector('input')) { const i = h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Link to this card' }); box.appendChild(i); i.select(); }
-      }
-    } }, 'Copy link');
-    box.appendChild(b);
-    return box;
-  }
   function relList(entries, opts) {
     if (!entries.length) return section('Relationships', h('p', { class: 'p-empty' }, 'No relationships are shown for this.'));
     const ordered = opts && opts.ordered;
@@ -399,7 +389,7 @@
       // the country, then two tags in the same style: the listing ("Public · NVDA · Nasdaq", or "Private") and the size band
       const listing = c.listing === 'Public' ? ['Public', c.ticker, c.exchange].filter(Boolean).join(' \u00b7 ') : 'Private';
       const sub = h('p', { class: 'p-sub' }, c.country, h('span', { class: 'tag p-listing' }, listing),
-        c.size ? h('span', { class: 'tag p-size', title: 'Company size' }, h('span', { class: 'vh' }, 'Size: '), c.size) : null);
+        c.size ? sizeTag(c) : null);
       const others = c.layers.filter((e) => e.layer !== v.layer);
       const here = c.layers.find((e) => e.layer === v.layer);
       return {

@@ -168,7 +168,10 @@
     try {
       if (D.scene(id)) { if (id !== app.current()) await app.go(id, { fromAddress: true }); }
       else if (D.obj(id)) await app.select(id, { from: 'panel' });
-      else if ((m = id.match(/^company-(.+)$/)) && D.companies.get(m[1])) await app.showCompany(m[1], D.companies.get(m[1]).layers[0].layer);   // in its first area
+      else if ((m = id.match(/^company-(.+)$/)) && D.companies.get((D.strings.renamed || {})[m[1]] || m[1])) {
+        const cid = (D.strings.renamed || {})[m[1]] || m[1];              // (a company that changed name answers to its old address)
+        await app.showCompany(cid, D.companies.get(cid).layers[0].layer);   // in its first area
+      }
       else if ((m = id.match(/^layer-(\d+)$/)) && D.layers.get(+m[1])) app.showLayer(+m[1]);
       else if ((m = id.match(/^line-(.+)$/)) && D.lines.find((l) => l.id === m[1])) {
         const l = D.lines.find((x) => x.id === m[1]);

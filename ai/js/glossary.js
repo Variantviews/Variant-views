@@ -24,7 +24,7 @@
       if (e.key === 'Escape' && showing) { e.preventDefault(); e.stopImmediatePropagation(); G.hide(); }
     }, true);
     // a tap or click anywhere else hides it
-    document.addEventListener('pointerdown', (e) => { if (showing && !e.target.closest('.gl')) G.hide(); }, true);
+    document.addEventListener('pointerdown', (e) => { if (showing && !e.target.closest('.gl, .p-size')) G.hide(); }, true);
     document.addEventListener('scroll', () => { if (showing) G.hide(); }, true);
   };
 
@@ -49,10 +49,14 @@
     re.lastIndex = 0;
     while ((m = re.exec(text))) {
       const i = owner.get(m[1].toLowerCase().replace(/\s+/g, ' '));
-      if (i === undefined || used.has(i)) continue;
+      if (i === undefined || used.has(i) || m.index < last) continue;
       used.add(i);
-      parts.push(text.slice(last, m.index), ...termButton(m[1], i));
-      last = m.index + m[1].length;
+      // whatever touches a term (a comma, a full stop, a
+      // bracket, "'s") stays on its line
+      const end = m.index + m[1].length, pre = /\S*$/.exec(text.slice(last, m.index))[0], post = /^\S*/.exec(text.slice(end))[0];
+      const term = termButton(m[1], i);
+      parts.push(text.slice(last, m.index - pre.length), ...(pre || post ? [A.h('span', { class: 'gl-keep' }, pre, ...term, post)] : term));
+      last = end + post.length;
     }
     if (!parts.length) return;
     parts.push(text.slice(last));
@@ -63,7 +67,10 @@
 
   function termButton(text, i) {
     const id = 'gl-def-' + (++uid);
-    const b = A.h('button', { type: 'button', class: 'gl', 'aria-describedby': id, dataset: { term: defs[i].term } }, text);
+    // (plain text that can be pressed, not a <button>: browsers lay a button out as a block of its own, and Safari then
+    // lets a line end between it and the comma after it)
+    const b = A.h('span', { role: 'button', tabindex: '0', class: 'gl', 'aria-describedby': id, dataset: { term: defs[i].term } }, text);
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
     const d = A.h('span', { id, class: 'gl-def' }, defs[i].term + ': ' + defs[i].def);
     d.hidden = true;                                       // read as the button's description, not in the flowing text
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(b, i); });
@@ -79,15 +86,32 @@
     return [b, d];
   }
 
-  function show(b, i) {
+  /* The same box for anything else that needs explaining, such as a company's size: name in bold, text, and a quieter line */
+  G.explain = function (b, name, text, more) {
+    const open = () => place(b, [A.h('b', null, name + ':'), ' ' + text, more ? A.h('span', { class: 'gltip-more' }, more) : null].filter(Boolean), true);      // below, clear of the card's title
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(); });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned) G.hide(); });
+    b.addEventListener('focus', open);
+    b.addEventListener('blur', () => { if (!pinned) G.hide(); });
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (showing === b && pinned) { G.hide(); return; }
+      open();
+      pinned = true;
+    });
+    return b;
+  };
+
+  function show(b, i) { place(b, [A.h('b', null, defs[i].term + ':'), ' ', defs[i].def]); }
+  function place(b, content, below) {
     if (!tip) return;
     pinned = false;
     showing = b;
-    tip.replaceChildren(A.h('b', null, defs[i].term), ' ', defs[i].def);
+    tip.replaceChildren(...content);
     tip.hidden = false;
     const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     let top = r.top - h - 8;
-    if (top < 8) top = r.bottom + 8;                       // below the word when there is no room above
+    if (below || top < 8) top = r.bottom + 8;                       // below the word when there is no room above
     const left = Math.min(Math.max(r.left + r.width / 2 - w / 2, 8), window.innerWidth - w - 8);
     tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   }
