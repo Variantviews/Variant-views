@@ -8,9 +8,9 @@
   const h = A.h;
   const P = (A.panel = {});
   let motion = 'swap';      // how the next card arrives: fwd (deeper), back (returning) or swap (something new)
-  /* Clicking a component or an arrow opens its whole card. Two kinds start small, as just a name, with an arrow to open
-     them out: a district that can be entered (the reader is usually on the way in), and every card during Follow a chip,
-     whose own card has the words. Nothing about the size is remembered. (setMode('full') exists for the browser tests.) */
+  /* Clicking anything on the map opens its whole card. Two kinds start small, as just a name, with an arrow to open
+     them out: a district's own card while the reader is inside it, and every card during Follow a chip, whose own card
+     has the words. A card kept open while going inside folds down to its name (P.fold), so the scene is seen whole. Nothing about the size is remembered. (setMode('full') exists for the browser tests.) */
   let mode = 'compact';
   let forceFull = false;
   /* A company's size: pointing at it (or a tap) says what the word means */
@@ -19,7 +19,7 @@
     const b = h('button', { type: 'button', class: 'tag p-size' }, h('span', { class: 'vh' }, 'Size: '), c.size, range ? h('span', { class: 'vh' }, ', ' + range + '. ' + more) : null);
     return range ? A.gloss.explain(b, c.size, range, more) : b;
   }
-  const startsSmall = (view) => (A.follow && A.follow.isActive()) || (view.type === 'district' && !!A.D.district(view.id).scene);
+  const startsSmall = (view) => (A.follow && A.follow.isActive()) || (view.type === 'district' && A.stage.active() !== 'landscape');
   let stack = [];
   let body, onChange;
 
@@ -38,6 +38,8 @@
   P.isCompact = () => mode === 'compact' && !forceFull && !document.body.classList.contains('is-list');
   P.setMode = function (m) { mode = m; forceFull = false; applyMode(); };
   /* the expand button, or a click on the small card's name: this card only */
+  /* Fold a whole card down to its name */
+  P.fold = () => { if (P.isOpen() && !P.isCompact()) P.toggleSize(); };
   P.toggleSize = function () {
     forceFull = P.isCompact();
     applyMode();

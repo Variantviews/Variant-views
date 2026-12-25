@@ -16,6 +16,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An illustrated island showing the six districts of the AI supply chain">
 <meta name="twitter:card" content="summary_large_image">
+<!-- With JavaScript the map shows and its text version stays out of sight; without it, or if the page's scripts do not arrive, the text shows -->
+<script>
+document.documentElement.classList.add("js");
+addEventListener("load", function () { if (!(window.AIT && AIT.app && AIT.app.start)) document.documentElement.classList.remove("js"); });
+</script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +59,7 @@
   <h1 class="vh">Inside the AI Trade</h1>
 
   <div class="ait-bar" role="toolbar" aria-label="Map controls">
-    <button type="button" class="ait-btn" id="btn-search" aria-label="Search companies" aria-expanded="false" aria-controls="search-box">
+    <button type="button" class="ait-btn" id="btn-search" aria-label="Search" aria-expanded="false" aria-controls="search-box">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <span class="t">Search</span>
     </button>
@@ -80,7 +85,7 @@
   <div class="ait-body" id="map-view">
     <section class="ait-stage" id="stage" aria-label="Map">
       <div class="ait-viewport" id="viewport">
-        <p class="ait-loading" id="loading">Loading the map…</p>
+        <p class="ait-loading" id="loading"></p>
         <div class="ait-art"><div class="ait-world" id="world"></div></div>
         <svg class="ait-lines" id="lines" aria-hidden="true"></svg>
         <div class="ait-labels" id="labels"></div>
@@ -95,7 +100,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <div class="ait-tour" id="tour" hidden role="dialog" aria-modal="false" aria-labelledby="tour-title"></div>
-      <p class="ait-stage-msg" id="stage-msg">Loading the map…</p>
+      <p class="ait-stage-msg" id="stage-msg"></p>
     </section>
 
     <aside class="ait-panel" id="panel" aria-label="Details" data-sheet="peek">
@@ -116,6 +121,243 @@
   </div>
 
   <p class="ait-note" id="scene-note" hidden><b>About this scene.</b> <span id="scene-note-text"></span></p>
+
+  <!-- map as text: start (written by tools/build_text.py) -->
+  <section class="ait-text" id="map-text" aria-labelledby="map-text-title">
+<h2 id="map-text-title">The map as text</h2>
+<p>Everything you need to understand how AI gets built, in one place: the whole chain from the materials inside a chip to the people who use AI, the companies at every stage, and simple definitions of the technical terms. Explore any part to see what happens there, who does it, and how it connects to the rest.</p>
+<p>This is what the interactive map shows, written out: each district, the areas and layers inside it, and the companies in each layer. The map itself also shows how the layers depend on one another, a profile of each company, and definitions of the technical terms.</p>
+<h3>Design</h3>
+<p>Design is where chips are invented before anything is made. Inside, you'll find desks for the chip designers, a shelf of design software and licensed blueprints, and a desk for firms that finish designs. The big change is who designs: cloud companies and AI labs now create chips of their own, alongside the chip companies.</p>
+<h4>Chip designers</h4>
+<p>The chip designers decide what every chip in an AI server does, then have factories make it. Their desks belong to the companies behind AI chips, custom chips, CPUs and connectivity chips, with the cloud companies' own chip teams working alongside.</p>
+<h5>AI chips</h5>
+<p>AI chips, also called accelerators, are the processors that run AI models, both while they are trained and every time they answer. AI mostly means multiplying huge tables of numbers, over and over. These chips pack thousands of small cores that do those sums side by side, fed by stacked memory (HBM) alongside. They are increasingly sold as whole racks, wired so that dozens of chips work as one. Nvidia leads by a wide margin. Much of its strength is software: most AI code is written for its CUDA platform, built up over almost two decades.</p>
+<p><b>Main companies:</b> Nvidia (US), AMD (US), Alphabet (US), Amazon (US), Huawei (Ascend) (China, private).</p>
+<p><b>Other companies:</b> Cambricon (China), Cerebras (US), Etched (US, private), Groq (US, private), Hygon Information (China), Iluvatar CoreX (China), Kunlunxin (China, private), Meta Platforms (US), MetaX (China), Microsoft (US), Moore Threads (China), Qualcomm (US), SambaNova (US, private), Shanghai Biren Technology (China), Tenstorrent (Canada, private).</p>
+<h5>Custom chip design partners</h5>
+<p>Custom chip design partners are chip companies that build AI chips to order for cloud companies and AI labs, which own the design. The customer sets what the chip must do; the partner adds the hardest parts, such as fast links to memory, from its own designs. It then finishes the design, manages production and sells the chips back. Owning that technology is what separates partners from design service firms. The customer gets a chip tuned to its own work at lower cost, and depends less on Nvidia. Each programme is huge and lasts years, but customers keep partners competing by splitting chip generations between them.</p>
+<p><b>Main companies:</b> Broadcom (US), Marvell Technology (US), MediaTek (Taiwan), Alchip (Taiwan), Global Unichip (Taiwan).</p>
+<h5>CPUs and server management chips</h5>
+<p>CPUs are the general-purpose processors in every server, and server management chips are the small chips that let operators monitor and control servers remotely. In an AI server, the CPU prepares data, schedules work and hands the heavy calculations to the AI chips, like a site manager directing specialists. AI agents, which plan tasks and run code, lean heavily on CPUs, so demand for server CPUs is rising alongside AI chips. Processors built on Intel and AMD's x86 design still lead, but ones built on Arm's licensed designs, from Nvidia and the cloud companies, are taking share.</p>
+<p><b>Main companies:</b> AMD (US), Intel (US), Arm Holdings (UK), Aspeed Technology (Taiwan), Hygon Information (China).</p>
+<p><b>Other companies:</b> Ampere Computing (US, private).</p>
+<h5>Connectivity chips</h5>
+<p>Connectivity chips are the small, specialised chips that move data between parts of a server, and between servers, without the signal breaking down. At the speeds AI systems run, a signal fades after travelling only a short way along a circuit board or copper cable. Some of these chips regenerate it along the way; others route traffic between processors or prepare it for optical links. Without them, thousands of AI chips could not work together as one cluster. Being chosen for a new platform tends to lock in sales for its whole life, so each new generation is a fresh contest.</p>
+<p><b>Main companies:</b> Broadcom (US), Marvell Technology (US), Astera Labs (US), Credo Technology (US), Rambus (US).</p>
+<p><b>Other companies:</b> Ayar Labs (US, private), Montage Technology (China), Semtech (US).</p>
+<h4>Design tools</h4>
+<p>The design tools are what designers build with: software to lay out and test a chip before it exists, and licensed blueprints for parts they would rather not design themselves. They sit on a shared shelf because every desk in the studio relies on them.</p>
+<h5>Chip design software</h5>
+<p>Chip design software is the set of programs engineers use to design, test and prepare a chip for manufacturing, known as electronic design automation (EDA). Engineers describe what the chip should do in code, and the software turns that into a layout of transistors and wires. Special computers then imitate the finished chip running, so mistakes are caught before anything is made. AI chips are among the largest and most complex chips ever designed, often several chips in one package, so they need the most advanced tools. Two American companies sell most of this software, and engineers are trained on their tools, so customers rarely switch.</p>
+<p><b>Main companies:</b> Cadence Design Systems (US), Synopsys (US), Siemens (Germany), Empyrean Technology (China).</p>
+<h5>Licensed chip designs</h5>
+<p>Licensed chip designs are ready-made blueprints, known as semiconductor IP, that companies license instead of designing every part themselves. One kind is the processor architecture, the basic language a processor understands. The other is the circuits that link a chip to its memory, to other chips and to the network. Licensors charge a fee up front and usually a royalty on every chip sold. Every AI chip needs those links to reach its stacked memory (HBM) fast enough, and they are among the hardest circuits to design. Arm's architecture sits behind most new data centre processors designed by Nvidia and the cloud companies, and its newer designs earn it more per chip.</p>
+<p><b>Main companies:</b> Arm Holdings (UK), Synopsys (US), Cadence Design Systems (US), Rambus (US), SiFive (US, private).</p>
+<p><b>Other companies:</b> VeriSilicon (China).</p>
+<h4>Design services: Chip design services</h4>
+<p>Chip design services are firms that take a customer's partly finished chip design, complete it and see it through manufacturing. The customer decides what the chip should do; the firm turns that into a buildable layout and designs its package. In some deals, it also buys the wafers, packaging and memory, and hands over finished chips. Cloud companies designing their own AI chips rarely have every skill in-house, and these firms fill the gaps. Unlike custom chip partners, they mostly use licensed building blocks rather than their own. They are small next to their customers, and losing a single chip programme can swing their fortunes.</p>
+<p><b>Main companies:</b> Alchip (Taiwan), Global Unichip (Taiwan), Socionext (Japan), Faraday Technology (Taiwan).</p>
+<h3>Manufacturing</h3>
+<p>Manufacturing is where designs become physical chips, and chips become servers. One long hall holds the materials dock, the chip fab, the memory line beside it, testing, packaging and server assembly. Its hardest steps are also the hardest to copy: the most advanced AI chips depend on a few companies in a few countries.</p>
+<h4>Materials</h4>
+<p>The delivery dock is where the raw ingredients of chips arrive: blank silicon wafers, the photoresists used to print patterns, and the slurries and pads used to polish each layer flat. Substrate materials arrive separately, at packaging, where they are used.</p>
+<h5>Silicon wafers</h5>
+<p>Silicon wafers are thin, perfectly flat discs of ultra-pure silicon on which every chip is built. A single crystal is slowly pulled from molten silicon, then sliced into discs and polished. Every AI chip and memory chip starts as one, and stacked memory (HBM) uses far more wafer area than ordinary memory for the same capacity. Growing flawless crystals is a craft refined over decades, so a few makers supply most of the world. Even they depend on one unlikely place: the purest quartz for the crucibles that hold molten silicon comes mainly from a small area of North Carolina.</p>
+<p><b>Main companies:</b> Shin-Etsu Chemical (Japan), SUMCO (Japan), GlobalWafers (Taiwan), SK Siltron (South Korea, private), Siltronic (Germany).</p>
+<p><b>Other companies:</b> National Silicon Industry Group (China), Soitec (France).</p>
+<h5>Photoresists</h5>
+<p>Photoresists are light-sensitive chemicals spread onto a wafer before each circuit pattern is printed. They work like photographic film: where light hits them, their chemistry changes, so the pattern can be developed and carved into the chip. Every circuit pattern on every AI chip is printed through a resist, and its quality limits how small and flawless the finest features can be. Almost all advanced photoresists come from a handful of Japanese companies, which makes this small ingredient one of the quiet chokepoints of the industry. Japan showed that power in 2019, when it restricted resist exports to South Korea.</p>
+<p><b>Main companies:</b> Tokyo Ohka Kogyo (Japan), JSR (Japan, private), Shin-Etsu Chemical (Japan), Qnity Electronics (US), Dongjin Semichem (South Korea).</p>
+<p><b>Other companies:</b> Merck KGaA (Germany), Nissan Chemical (Japan).</p>
+<h5>Polishing materials and machines</h5>
+<p>Polishing materials and machines grind each layer of a chip perfectly flat, a process called chemical mechanical planarisation (CMP). The wafer is pressed face down onto a spinning pad, while a slurry of abrasive particles and chemicals scrapes away the excess. Advanced chips stack many layers of wiring, and each must be flat before the next is built, so a leading-edge chip is polished dozens of times. The newest way of joining chips, bonding them directly face to face, needs surfaces flat almost to the atom, which keeps adding polishing steps.</p>
+<p><b>Main companies:</b> Entegris (US), Applied Materials (US), Qnity Electronics (US), Ebara (Japan), Fujimi (Japan).</p>
+<p><b>Other companies:</b> Hwatsing Technology (China), Resonac (Japan), Soulbrain (South Korea).</p>
+<h4>Chip fab</h4>
+<p>The chip fab is where circuits are built onto wafers, layer by layer. Its bays follow a wafer's path: printing patterns, adding and carving material, implanting atoms, cleaning, polishing flat and inspecting. Most advanced chips are made by foundries, companies that run fabs like this to other firms' designs, and the machines open to show the parts inside.</p>
+<h5>Lithography machines</h5>
+<p>Lithography machines print circuit patterns onto wafers by shining light through a stencil onto a photoresist coating. Most layers use deep ultraviolet light. The finest use extreme ultraviolet (EUV) light, made by firing lasers at droplets of molten tin and steered by near-perfect mirrors. Leading-edge AI chips cannot be made without EUV, and memory makers increasingly use it too. ASML is the only maker of EUV machines, a skill built over decades with its partners, and no rival is close. The machines cannot be sold to China.</p>
+<p><b>Main companies:</b> ASML (Netherlands), Canon (Japan), Nikon (Japan).</p>
+<h5>Deposition and etching machines</h5>
+<p>Deposition and etching machines build up and carve away the microscopic layers that form a chip's transistors and wiring. Deposition grows thin films from gases or coats metal onto the wafer, some machines adding one layer of atoms at a time. Etching removes material selectively, mostly with plasma, cutting trenches, holes and transistor shapes. Newer transistor designs in AI chips, and the deep holes running through stacked memory, add many more of these steps. Together they take the largest share of chip factories' equipment spending. Since 2023, China has been one of their biggest markets, as its factories bought ahead of tighter export rules.</p>
+<p><b>Main companies:</b> Applied Materials (US), Lam Research (US), Tokyo Electron (Japan), ASM International (Netherlands), Kokusai Electric (Japan).</p>
+<p><b>Other companies:</b> AMEC (China), Eugene Technology (South Korea), Jusung Engineering (South Korea), Kingsemi (China), NAURA Technology (China), Piotech (China), PSK (South Korea), Veeco Instruments (US), Wonik IPS (South Korea).</p>
+<h5>Ion implantation machines</h5>
+<p>Ion implantation machines fire charged atoms (ions) into silicon to change how it conducts electricity, creating the regions that make transistors switch. Atoms such as boron are accelerated by electric fields and steered into the wafer at a precise depth, then heat repairs the crystal. Every transistor in every chip needs this step. Unlike much of the factory, though, it does not grow especially with AI. Demand follows overall factory spending, and its recent swings have come more from power chips for electric cars.</p>
+<p><b>Main companies:</b> Applied Materials (US), Axcelis Technologies (US), Sumitomo Heavy Industries (Japan).</p>
+<h5>Wafer cleaning machines</h5>
+<p>Wafer cleaning machines wash wafers between manufacturing steps, removing particles, residues and contamination. Most clean one wafer at a time, flowing precisely mixed chemicals and ultra-pure water across it as it spins, then drying it. The smaller a chip's features, the more damage a single speck can do, so leading-edge AI chips need more and finer cleaning. Stacked memory and chips bonded face to face need perfectly clean surfaces to join. A leading-edge chip is washed hundreds of times before it leaves the fab.</p>
+<p><b>Main companies:</b> SCREEN Holdings (Japan), Tokyo Electron (Japan), Lam Research (US), ACM Research (US/China).</p>
+<p><b>Other companies:</b> ACM Research (Shanghai) (China).</p>
+<h5>Polishing materials and machines</h5>
+<p>Described above, under Manufacturing, Materials.</p>
+<h5>Inspection and measurement machines</h5>
+<p>Inspection and measurement machines check wafers, the stencils used to print patterns, and packages for defects and measure every layer, a field called process control. Optical tools scan quickly with light to spot problems; electron-beam tools then look closer at features too small for light. Others measure each layer's thickness and how precisely it lines up with the one below. AI chips are so large that one defect can ruin an expensive chip. How fast a factory finds defects decides how soon a new process turns out good chips in volume, and so how many AI chips exist.</p>
+<p><b>Main companies:</b> KLA (US), Applied Materials (US), Hitachi High-Tech (Japan, private), Lasertec (Japan), Onto Innovation (US).</p>
+<p><b>Other companies:</b> Camtek (Israel), Nova (Israel), Park Systems (South Korea), Skyverse Technology (China).</p>
+<h5>Equipment components</h5>
+<p>Equipment components are the subsystems and precision parts that chipmaking machines are built from. Machine makers design the tool but buy many modules: plasma generators, vacuum pumps and valves, gas controllers, ceramic parts and optics. Every machine in the fab depends on these parts, and each new manufacturing process tightens their tolerances. Their makers ride the industry's swings harder than the machine makers themselves, because orders for parts track every change in build plans. A few machine makers buy most of their output, and can press hard on price.</p>
+<p><b>Main companies:</b> Carl Zeiss SMT (Germany, private), MKS (US), Advanced Energy (US), VAT Group (Switzerland), Ultra Clean Holdings (US).</p>
+<p><b>Other companies:</b> Comet Holding (Switzerland), Ferrotec (Japan), Horiba (Japan), Ichor Holdings (US).</p>
+<h5>Foundries</h5>
+<p>Foundries are factories that make chips to other companies' designs: the designer owns the design, the foundry owns the factory and the know-how. A designer sends its finished design, and the foundry runs wafers through a process of hundreds of steps, refined over years. Each new generation, or node, shrinks transistors or changes their shape. Almost every advanced AI chip is made this way, so leading-edge foundry capacity directly limits how many can exist. Nearly all of them come from one company, TSMC, mostly in Taiwan, which makes the island one of the most important places in the AI trade.</p>
+<p><b>Main companies:</b> TSMC (Taiwan), Samsung Electronics (South Korea), SMIC (China), Intel (US), GlobalFoundries (US).</p>
+<p><b>Other companies:</b> Hua Hong Semiconductor (China), Powerchip Semiconductor (PSMC) (Taiwan), Rapidus (Japan, private), Tower Semiconductor (Israel), UMC (Taiwan), Vanguard International (Taiwan).</p>
+<h4>Memory line</h4>
+<p>The memory line makes memory and storage chips, using the same kinds of machines as the chip fab. It turns out the stacked memory (HBM) that sits beside each AI chip, ordinary server memory, and the flash chips inside storage drives.</p>
+<h5>AI memory</h5>
+<p>AI memory is the high-bandwidth memory (HBM) stacked beside each AI chip, plus the ordinary memory used in every server. HBM stacks thinned memory chips on top of one another, linked by thousands of tiny metal-filled holes, and sits millimetres from the chip. An AI chip is often held back by how quickly data arrives rather than how fast it calculates. Only three companies make HBM, and it is usually sold out a year ahead. Because it needs so much factory space, it squeezed the supply of all memory, helping push prices sharply higher in 2025 and 2026.</p>
+<p><b>Main companies:</b> SK Hynix (South Korea), Samsung Electronics (South Korea), Micron Technology (US), CXMT (China), Nanya Technology (Taiwan).</p>
+<p><b>Other companies:</b> Winbond Electronics (Taiwan).</p>
+<h5>Storage</h5>
+<p>Storage is the drives and systems that hold training data, saved copies of a model's progress and the results of AI work. Flash-based solid-state drives give fast storage close to the chips, while hard disk drives hold vast amounts of data cheaply. Storage systems combine drives with software, so many AI chips can read data at once. Training reads enormous data sets at speed, and models answering questions increasingly store conversation data too. Historically a boom-and-bust business, storage swung hard into shortage in 2025 and 2026. High-capacity flash is also replacing some hard drives in AI data centres.</p>
+<p><b>Main companies:</b> Samsung Electronics (South Korea), SK Hynix (South Korea), Sandisk (US), Seagate Technology (US), Kioxia (Japan).</p>
+<p><b>Other companies:</b> DDN (US, private), Everpure (US), FADU (South Korea), Micron Technology (US), NetApp (US), Phison Electronics (Taiwan), Silicon Motion (Taiwan), VAST Data (US, private), Western Digital (US), YMTC (China, private).</p>
+<h4>Quality checks</h4>
+<p>The quality checks are testing stations where chips are checked for faults, once on the wafer after the fab and again after packaging. Probe cards and test sockets make contact with each chip, and testing machines put it through its paces.</p>
+<h5>Probe cards and test sockets</h5>
+<p>Probe cards and test sockets connect chips to testing machines: probe cards touch chips while they're still on the wafer, and sockets hold each chip after packaging. A probe card carries thousands of microscopic needles or springs, laid out to match the contact points of one specific chip. It presses onto each chip in turn so a tester can check it works. Testing on the wafer stops faulty chips from being packaged with expensive stacked memory. Because every card is custom-made for one design and wears out with use, makers sell a steady stream of replacements.</p>
+<p><b>Main companies:</b> FormFactor (US), Technoprobe (Italy), Micronics Japan (Japan), MPI (Taiwan), Leeno Industrial (South Korea).</p>
+<p><b>Other companies:</b> Chunghwa Precision Test (Taiwan), ISC (South Korea), WinWay Technology (Taiwan).</p>
+<h5>Chip testing equipment</h5>
+<p>Chip testing equipment is the automated machines that check chips for speed, power use and faults, plus the handlers that move chips in and out. A tester sends electrical signals into a chip through a probe card or socket, and checks every response against what the design expects. AI chips hold so many transistors that each takes far longer to test, multiplying the testing capacity needed. More are also run under real working conditions before shipping, because a failure inside a data centre is so costly. That makes testing one of the quieter winners of the AI boom.</p>
+<p><b>Main companies:</b> Advantest (Japan), Teradyne (US), Chroma ATE (Taiwan), Cohu (US), Techwing (South Korea).</p>
+<p><b>Other companies:</b> Tokyo Seimitsu (Accretech) (Japan).</p>
+<h4>Packaging</h4>
+<p>Packaging is where chips and memory stacks are cut, stacked and joined into finished AI chips. It holds the substrates and their materials and the packaging machines; the work is often done by specialist packaging and testing firms. Finished AI chips leave from its far end, and you can open one to look inside.</p>
+<h5>Chip substrates</h5>
+<p>Chip substrates are the many-layered bases chip packages sit on, linking the tiny contacts of the chips to the much larger ones of the circuit board. They are built up from alternating layers of insulating film and fine copper wiring around a stiff core. AI packages need some of the largest substrates made, with many layers, and they must stay perfectly flat as they heat and cool. The industry overbuilt after a boom in 2021 and 2022, so ordinary substrates fell into a glut while AI-grade ones stayed scarce. Substrates with a glass core, flatter and finer, are being developed for later this decade.</p>
+<p><b>Main companies:</b> Ibiden (Japan), Unimicron (Taiwan), Shinko Electric (Japan, private), Kinsus (Taiwan), Nan Ya PCB (Taiwan).</p>
+<p><b>Other companies:</b> AT&amp;S (Austria), Daeduck Electronics (South Korea), Samsung Electro-Mechanics (South Korea), Shenzhen Fastprint (Xingsen) (China), Simmtech (South Korea).</p>
+<h5>Substrate materials</h5>
+<p>Substrate materials are the specialised films, glass cloth, resins and copper foil that chip substrates and high-speed circuit boards are made from. A chip substrate, the base an AI chip package sits on, is built up from layers of insulating film, with copper wiring between them. Glass cloth woven from special glass keeps it from warping as it heats. AI chip packages are far larger than ordinary ones, with many more layers, so they use more of everything and need the most stable grades. Almost all of the insulating film comes from Ajinomoto, a Japanese company best known for food seasonings. Its next large factory is not due until 2032.</p>
+<p><b>Main companies:</b> Ajinomoto (Japan), Nittobo (Japan), Mitsubishi Gas Chemical (Japan), Resonac (Japan), Mitsui Kinzoku (Japan).</p>
+<h5>Packaging equipment</h5>
+<p>Packaging equipment is the machines that thin wafers, cut them into chips, bond chips together and seal them into packages. Grinders, saws and lasers do the thinning and cutting. Bonders then join chips, either pressing and heating them together through tiny solder bumps, or fusing copper pads directly, with no solder, for even finer connections. Every stack of AI memory is built this way, layer upon layer of thinned chips, and every advanced AI package passes through these machines. The big uncertainty is when memory makers switch to solder-free bonding, which could reshuffle which machine makers win.</p>
+<p><b>Main companies:</b> Disco (Japan), BE Semiconductor (Besi) (Netherlands), Hanmi Semiconductor (South Korea), ASMPT (Hong Kong), Kulicke &amp; Soffa (US).</p>
+<p><b>Other companies:</b> EO Technics (South Korea), Grand Process Technology (Taiwan), Hanwha Vision (South Korea), Towa (Japan).</p>
+<h5>Advanced packaging and test services</h5>
+<p>Advanced packaging and test services combine AI chips, stacked memory and substrates into one finished package, then test it. In TSMC's CoWoS, the leading method, chip and memory sit side by side on a thin silicon interposer. A modern AI chip cannot work without this step, because its speed depends on memory sitting millimetres away with thousands of connections between them. Packaging used to be the cheap last step in making a chip. From 2023 to 2025, it was one of the main limits on how many AI chips could be made.</p>
+<p><b>Main companies:</b> TSMC (Taiwan), ASE Technology (Taiwan), Amkor Technology (US), King Yuan Electronics (Taiwan), JCET Group (China).</p>
+<p><b>Other companies:</b> Ardentec (Taiwan), Hana Micron (South Korea), Powertech Technology (Taiwan), Tongfu Microelectronics (China).</p>
+<h4>Server assembly</h4>
+<p>Server assembly is where AI chips meet everything else: circuit boards and power supplies arrive, and racks are built, tested and trucked to the data centres. The work is done by the contract assemblers who do most of the building, and the branded server makers who sell finished machines.</p>
+<h5>Circuit boards and laminates</h5>
+<p>Circuit boards are the many-layered printed boards that connect every component in AI servers and switches, and laminates are the material they are made from. Each board is built from sheets of glass cloth and resin clad in copper, with wiring etched onto every layer and holes drilled to join them. AI boards have far more layers than ordinary ones, and use low-loss materials so very fast signals arrive intact. A once humdrum product has become a premium one: an AI board sells for many times the price of an ordinary board. Each faster generation of signalling demands more layers and better materials again.</p>
+<p><b>Main companies:</b> Victory Giant Technology (China), Gold Circuit Electronics (Taiwan), WUS Printed Circuit (China), Elite Material (Taiwan), Doosan (South Korea).</p>
+<p><b>Other companies:</b> Compeq Manufacturing (Taiwan), Dongshan Precision (China), Isu Petasys (South Korea), ITEQ (Taiwan), Kingboard Laminates (Hong Kong), Panasonic (Japan), Shengyi Technology (China), Shennan Circuits (China), Taiwan Union Technology (Taiwan), Tripod Technology (Taiwan), TTM Technologies (US), Zhen Ding Technology (Taiwan).</p>
+<h5>Server power supplies and power chips</h5>
+<p>Server power supplies and power chips convert electricity into the precise form AI chips need, and deliver it. Power supplies in the rack convert incoming power and send it along metal bars to each tray. Beside every AI chip, small power chips step it down to the very low voltage and very high current the chip draws. An AI rack draws many times the power of an ordinary one, so delivering it without wasting energy as heat is a major engineering challenge. Racks are moving to higher-voltage direct current to cut losses, which favours whichever suppliers master it first.</p>
+<p><b>Main companies:</b> Delta Electronics (Taiwan), Lite-On Technology (Taiwan), Monolithic Power Systems (US), Infineon Technologies (Germany), Vicor (US).</p>
+<p><b>Other companies:</b> Advanced Energy (US), Navitas Semiconductor (US).</p>
+<h5>Server assemblers and rack components</h5>
+<p>Server assemblers are the contract manufacturers that build AI servers and full racks, mostly to designs from Nvidia and the cloud companies. Specialists supply parts such as the metal frames and sliding rails that hold servers. Assemblers build boards and servers, fit whole racks with power, networking and liquid cooling, and test entire clusters before shipping. A rack that works as one giant computer is far harder to build and test than an ordinary server, so the leaders' skills are scarce. Yet margins are thin, because customers set the designs and can move orders between assemblers.</p>
+<p><b>Main companies:</b> Foxconn (Hon Hai) (Taiwan), Quanta Computer (Taiwan), Wistron (Taiwan), Wiwynn (Taiwan), Celestica (Canada).</p>
+<p><b>Other companies:</b> Chenbro Micom (Taiwan), Compal Electronics (Taiwan), Flex (US), Foxconn Industrial Internet (China), Gigabyte Technology (Taiwan), Inventec (Taiwan), Jabil (US), King Slide Works (Taiwan), MiTAC Holdings (Taiwan), Pegatron (Taiwan), Sanmina (US), TD SYNNEX (Hyve Solutions) (US).</p>
+<h5>Branded server makers</h5>
+<p>Branded server makers sell finished servers under their own name, with installation, support and sometimes financing. They buy the chips and parts, adapt designs that are often based on Nvidia's, have many built by assemblers and deliver systems ready to run. Their value lies in speed, liquid-cooling know-how and service for customers without large engineering teams. That makes them the main route to AI hardware for everyone outside the biggest cloud companies: neoclouds, AI labs, governments and ordinary businesses. Governments building national AI capacity have become a fast-growing source of orders.</p>
+<p><b>Main companies:</b> Dell Technologies (US), Supermicro (US), Hewlett Packard Enterprise (US), Lenovo (China), Inspur Electronic Information (China).</p>
+<p><b>Other companies:</b> Sugon (China).</p>
+<h3>Data centres</h3>
+<p>Data centres are the buildings where AI actually runs. You'll find power and backup on one side, cooling on the other, and between them rows of server racks, the network and storage. AI racks need far more power and cooling than ordinary ones, so the newest AI systems need buildings designed around them. Two groups of companies stand behind the buildings themselves: landlords and hosts, who build data centres and rent out the space and power inside them, and the construction and grid contractors who put them up and connect them to the grid. The company that owns a building is often not the one running the racks inside it, because many AI companies rent their space from landlords.</p>
+<h4>Power and backup</h4>
+<p>Power and backup take electricity from the grid and deliver it to every rack without a flicker. This side holds the grid connection, the power room with its switchgear and batteries, and the generators in the yard that take over if the grid fails.</p>
+<h5>Power and cooling equipment</h5>
+<p>Power and cooling equipment is the electrical systems that deliver grid power to every rack, and the cooling systems that remove the chips' heat. Power passes through switchgear, transformers and backup batteries before reaching the racks. Traditional data centres blew chilled air through their halls; AI racks run too hot for that, so liquid is now piped directly onto the chips. Without new power systems and liquid cooling, the newest AI systems cannot run at all. Liquid cooling is becoming standard for AI, and the factories making it have struggled to keep up.</p>
+<p><b>Main companies:</b> Schneider Electric (France), Vertiv (US), Eaton (US/Ireland), ABB (Switzerland), Delta Electronics (Taiwan).</p>
+<p><b>Other companies:</b> AAON (US), Asia Vital Components (Taiwan), Auras Technology (Taiwan), CoolIT Systems (Canada, private), Fositek (Taiwan), Jentech Precision (Taiwan), Johnson Controls (US/Ireland), Kehua Data (China), Legrand (France), Modine Manufacturing (US), Munters (Sweden), nVent Electric (US), Shenling Environmental (China), Shenzhen Envicool (China), SPX Technologies (US), Stulz (Germany, private), Trane Technologies (US/Ireland).</p>
+<h5>Backup generators</h5>
+<p>Backup generators are large engines, usually diesel, that keep a data centre running if the grid fails. When power cuts out, batteries carry the load for seconds or minutes while the generators start and take over. Training runs and AI services cannot tolerate outages, and AI data centres are among the largest ever built, so each needs many generators. Some new sites go further, running gas engines around the clock as their main power while they wait years for a grid connection. Emissions permits limit how long diesel generators may run, which pushes those sites towards gas and batteries.</p>
+<p><b>Main companies:</b> Caterpillar (US), Cummins (US), Rolls-Royce (UK), Generac (US), Rehlko (US, private).</p>
+<h4>Cooling</h4>
+<p>Cooling carries the chips' heat out of the building. It is made up of the cooling units that circulate liquid, the pipes running to the racks, and the cooling towers that release the heat outside.</p>
+<h5>Power and cooling equipment</h5>
+<p>Described above, under Data centres, Power and backup.</p>
+<h4>Server racks</h4>
+<p>The server racks fill the main hall, row after row. They are built by assemblers and branded server makers, and filled with AI chips, memory and other parts made in Manufacturing.</p>
+<h5>Server assemblers and rack components</h5>
+<p>Described above, under Manufacturing, Server assembly.</p>
+<h5>Branded server makers</h5>
+<p>Described above, under Manufacturing, Server assembly.</p>
+<h4>Network</h4>
+<p>The network is the data centre's nervous system, carrying data between racks, storage and the outside world. Overhead run the switches that route data, the transceivers that turn it into light, and the cables and fibre that carry it; a transceiver opens to show its laser and signal chip. Fibre also leaves the building for other campuses, with long-distance optical equipment sending data down it. As single sites run out of power, companies increasingly link several campuses to train one model together.</p>
+<h5>Networking switches</h5>
+<p>Networking switches are the devices that route data between AI chips, servers and racks, each built around a powerful switch chip. AI data centres run several networks at once. One links the chips inside a rack so they act as one machine; another links racks into clusters of thousands. Training splits a model across many chips that constantly swap results, so a slow network leaves expensive chips sitting idle. The biggest supplier of AI networking is a chip company, Nvidia, which sells it alongside its AI chips. Ethernet, the long-standing open standard, is gaining ground on InfiniBand, which Nvidia dominates.</p>
+<p><b>Main companies:</b> Nvidia (US), Broadcom (US), Arista Networks (US), Cisco Systems (US), Celestica (Canada).</p>
+<p><b>Other companies:</b> Accton Technology (Taiwan), Hewlett Packard Enterprise (US), Ruijie Networks (China).</p>
+<h5>Optical transceivers</h5>
+<p>Optical transceivers are small plug-in modules that turn electrical signals into light and back, so data can travel through fibre between servers and switches. Each contains lasers to send light, detectors to receive it and a signal chip to clean up the data. AI clusters use several for every AI chip, because copper only works over short distances at today's speeds. Chinese makers produce most of them, which has drawn US trade pressure, including a proposed ban in August 2026. Newer designs that build the optics into the switch itself could one day replace plug-in modules.</p>
+<p><b>Main companies:</b> Zhongji InnoLight (China), Coherent (US), Eoptolink Technology (China), Fabrinet (Thailand/US), Applied Optoelectronics (US).</p>
+<p><b>Other companies:</b> Accelink Technologies (China), Huagong Tech (China), Linktel Technologies (China).</p>
+<h5>Cables, fibre and connectors</h5>
+<p>Cables, fibre and connectors are the physical links of a data centre: copper inside the racks, and optical fibre between racks and buildings. Copper is cheapest over short distances and needs no power; active copper cables add chips to stretch their reach. Fibre carries data further, ending in connectors that join many strands at once. AI racks have far more high-speed connections than ordinary servers, and AI data centres need far more fibre than traditional ones. Where the line falls between copper and light keeps shifting as speeds rise, and with it, which suppliers win.</p>
+<p><b>Main companies:</b> Amphenol (US), Corning (US), Credo Technology (US), TE Connectivity (Switzerland/US), Fujikura (Japan).</p>
+<p><b>Other companies:</b> Belden (US), BizLink (Taiwan), Furukawa Electric (Japan), Lotes (Taiwan), Luxshare Precision (China), Molex (US, private), Prysmian (Italy), Sumitomo Electric (Japan), YOFC (China).</p>
+<h5>Data centre interconnect</h5>
+<p>Data centre interconnect is the long-distance optical equipment that links data centres to each other and to the wider internet. It sends many channels of data down a single fibre, over distances from across a city to across a continent. Cloud companies lease or own fibre routes between campuses and run this equipment on them. As single sites run out of power, AI companies are linking several campuses to train one model together, which needs enormous bandwidth between them. Cloud companies have overtaken traditional telecom operators as the main source of growth for several suppliers.</p>
+<p><b>Main companies:</b> Ciena (US), Nokia (Finland), Cisco Systems (US).</p>
+<h5>Lasers and optical components</h5>
+<p>Lasers and optical components are the light sources, detectors, silicon photonics chips and lenses inside transceivers and switches. Most high-speed lasers are made from indium phosphide, in specialised factories. Silicon photonics chips, made at foundries, encode data onto a steady beam from a simpler laser. Every optical link in an AI cluster depends on these parts. The fastest lasers were among the tightest constraints on AI networking in 2025 and 2026, and their factories are expensive and slow to expand. That scarcity has given laser makers unusual pricing power.</p>
+<p><b>Main companies:</b> Lumentum (US), Coherent (US), Mitsubishi Electric (Japan), Sumitomo Electric (Japan), Suzhou TFC Optical Communication (China).</p>
+<p><b>Other companies:</b> Lightmatter (US, private), MACOM Technology Solutions (US), Shijia Photons (China), Viavi Solutions (US), Yuanjie Semiconductor (China).</p>
+<h4>Storage</h4>
+<p>Described above, under Manufacturing, Memory line.</p>
+<h4>Also in Data centres</h4>
+<h5>Data centre landlords and hosts</h5>
+<p>Data centre landlords and hosts build data centres and rent out the space, power and connectivity inside. Some rent space in shared buildings; others build whole campuses for one tenant on long leases. Cloud companies and neoclouds cannot build fast enough on their own, so much of AI's capacity is leased. The scarcest thing a landlord can own is land with power already secured. That is why former bitcoin miners, which already controlled sites with large power connections, have become important AI hosts.</p>
+<p><b>Main companies:</b> Equinix (US), Digital Realty (US), QTS Data Centers (US, private), Vantage Data Centers (US, private), Aligned Data Centers (US, private).</p>
+<p><b>Other companies:</b> AirTrunk (Australia, private), Applied Digital (US), Bitdeer Technologies (Singapore), Cipher Digital (US), Core Scientific (US), CyrusOne (US, private), DigitalBridge (US, private), EdgeConneX (US, private), Fermi (US), Galaxy Digital (US), GDS Holdings (China), Goodman Group (Australia), Hut 8 (US), Iron Mountain (US), NEXTDC (Australia), Riot Platforms (US), Stack Infrastructure (US, private), Switch (US, private), TeraWulf (US), VNET Group (China).</p>
+<h5>Construction and grid contractors</h5>
+<p>Construction and grid contractors build data centres, fit out their electrical and cooling systems, and build the power lines and substations that connect them to the grid. General contractors run the overall build, while specialist firms do the electrical and cooling work, often the largest share of the cost. Utility contractors build the transmission lines and substations. AI campuses are larger and more electrically complex than anything built before, so every one needs far more of this work. The real limit is people: electricians and other skilled trades are scarce, which has filled order books and lifted margins.</p>
+<p><b>Main companies:</b> Quanta Services (US), EMCOR Group (US), MasTec (US), Comfort Systems USA (US), HOCHTIEF (Germany).</p>
+<p><b>Other companies:</b> Argan (US), Bechtel (US, private), Dycom Industries (US), Exyte (Germany, private), Fluor (US), IES Holdings (US), Jacobs Solutions (US), Kiewit (US, private), MYR Group (US), Primoris Services (US), Sterling Infrastructure (US).</p>
+<h3>Power</h3>
+<p>Power is where the electricity behind AI comes from. Inside, you'll find the power plants that make it, newer sources built for data centres, the grid that carries it and the crews extending it. Electricity has become the scarcest input for AI: where power is available now decides where new data centres can be built.</p>
+<h4>Power plants</h4>
+<p>Power plants turn gas, uranium, wind and sunlight into the electricity data centres run on. The scene shows gas plants, whose turbines burn gas to make power, beside a nuclear plant and wind and solar farms. Power producers and utilities own and run them.</p>
+<h5>Gas turbines and engines</h5>
+<p>Gas turbines and engines are machines that burn natural gas to generate electricity, in large power plants or on site at data centres. The largest are the heart of whole power plants, and in the most efficient plants their hot exhaust drives a second turbine powered by steam. Smaller turbines are adapted from jet engines, so they start quickly and suit on-site power. Data centres need power day and night, and gas delivers it sooner than most alternatives. Three makers build most of the world's large turbines, and in 2026 their order books stretched years ahead. Burned by past slumps, they are expanding cautiously, so buyers now pay to reserve a place in the production queue.</p>
+<p><b>Main companies:</b> GE Vernova (US), Siemens Energy (Germany), Mitsubishi Heavy Industries (Japan), Caterpillar (US), Baker Hughes (US).</p>
+<p><b>Other companies:</b> Ansaldo Energia (Italy, private), Doosan Enerbility (South Korea), Wartsila (Finland).</p>
+<h5>Power producers and utilities</h5>
+<p>Power producers and utilities are the companies that generate electricity and sell it to data centres, through the grid or under direct long-term contracts. Utilities own the power lines, and often plants too, and earn returns set by regulators. Independent producers own plants and sell their power on open markets or by contract. Data centres use a fast-growing share of electricity, and their owners want supply locked in, sometimes for decades. Once seen as dull, steady investments, some have become growth stories; closed nuclear plants are even being restarted to supply cloud companies. The open question is who pays for the extra grid: households, or the data centres themselves.</p>
+<p><b>Main companies:</b> Constellation Energy (US), Vistra (US), Talen Energy (US), NextEra Energy (US), Dominion Energy (US).</p>
+<p><b>Other companies:</b> AES (US, private), American Electric Power (US), Brookfield Renewable (Canada), Duke Energy (US), Entergy (US), Exelon (US), NRG Energy (US), PPL (US), PSEG (US), Southern Company (US), Xcel Energy (US).</p>
+<h4>Future power: Next-generation and on-site power</h4>
+<p>Next-generation and on-site power means the newer energy sources that AI companies use or back, some running today and some still years away. Fuel cells make electricity from natural gas or hydrogen through a chemical reaction rather than burning, and can be installed within months. Small modular reactors are nuclear plants built from factory-made parts, and fusion aims to make power the way the sun does, by fusing atoms. Cloud companies want clean, round-the-clock power without waiting years for a grid connection. Many have agreed to buy power from technologies that don't yet run commercially, with the first reactors expected late this decade or in the 2030s.</p>
+<p><b>Main companies:</b> Bloom Energy (US), Oklo (US), NuScale Power (US), X-energy (US), Kairos Power (US, private).</p>
+<p><b>Other companies:</b> BWX Technologies (US), Commonwealth Fusion Systems (US, private), Fluence Energy (US), Helion Energy (US, private), NANO Nuclear Energy (US), TerraPower (US, private).</p>
+<h4>The grid: Grid equipment</h4>
+<p>Grid equipment is the transformers, switchgear, cables and substations that carry electricity from power plants to the people and buildings that use it. Transformers raise the voltage so power can travel long distances, then lower it again near the user. Switchgear works like a fuse box on a giant scale, protecting and switching circuits. Every new data centre needs a grid connection, and AI campuses need very large ones, often with their own substation. Most of this is long-established technology, yet large transformers have been in short supply for years, partly because they need special steel and skilled workers. In 2026 makers were building new factories, especially in the US.</p>
+<p><b>Main companies:</b> Hitachi (Japan), Siemens Energy (Germany), GE Vernova (US), Schneider Electric (France), Eaton (US/Ireland).</p>
+<p><b>Other companies:</b> ABB (Switzerland), American Superconductor (US), Fuji Electric (Japan), HD Hyundai Electric (South Korea), Hubbell (US), Hyosung Heavy Industries (South Korea), LS Electric (South Korea), Mitsubishi Electric (Japan), Nexans (France), NKT (Denmark), Powell Industries (US), Prysmian (Italy), Sieyuan Electric (China), Southwire (US, private), WEG (Brazil).</p>
+<h4>Building the grid: Construction and grid contractors</h4>
+<p>Described above, under Data centres.</p>
+<h3>AI and cloud</h3>
+<p>AI and cloud is where computing power is rented out and turned into AI. You'll find the cloud buildings, the AI labs that train and run models, a training data office, and a road carrying AI to users. Spending decisions made here set demand for every layer of the chain.</p>
+<h4>Clouds</h4>
+<p>The clouds are the companies that own or run huge fleets of AI chips and rent their use to others. Two kinds share this area: the giant hyperscalers and the younger neoclouds.</p>
+<h5>Hyperscalers</h5>
+<p>Hyperscalers are the largest cloud computing companies, which own vast networks of data centres and rent out computing power and AI services. They buy chips, servers and power, build or lease data centres, and sell computing by the hour or reserved for years. Most also design their own chips, train their own models and build AI into their own products. Most AI labs rent from them and most businesses reach AI through them, which makes their spending the largest single source of demand for AI hardware. In 2026 that spending outran the cash some of them generated, so their borrowing to build grew.</p>
+<p><b>Main companies:</b> Amazon (US), Microsoft (US), Alphabet (US), Oracle (US), Meta Platforms (US).</p>
+<p><b>Other companies:</b> Alibaba (China), ByteDance (China, private), Tencent (China).</p>
+<h5>Neoclouds</h5>
+<p>Neoclouds are specialised cloud companies that rent out large clusters of AI chips, mainly to AI labs and hyperscalers. A neocloud signs a multi-year contract to deliver a cluster by a set date, then buys the chips, often with debt secured against that contract. It earns rent for the contract's life, while the chips steadily lose value. Neoclouds added AI capacity faster than the hyperscalers could, and give customers a way to secure chips without building everything themselves. Their whole business is a bet that chips stay rented at good prices for long enough to pay off the debt.</p>
+<p><b>Main companies:</b> CoreWeave (US), Nebius Group (Netherlands), Crusoe (US, private), Lambda (US, private), Nscale (UK, private).</p>
+<p><b>Other companies:</b> DigitalOcean (US), Firmus (Australia, private), Fluidstack (UK, private), G42 (Core42) (UAE, private), Humain (Saudi Arabia, private), IREN (Australia), TensorWave (US, private), Together AI (US, private), Vultr (US, private).</p>
+<h4>AI labs</h4>
+<p>AI labs are the companies that research, train and run AI models, and sell access to them. They train models on huge clusters of chips for months, then serve them through apps, programming interfaces (APIs) and cloud companies' platforms. Serving millions of users takes even more computing over time than training. The largest labs increasingly secure their own chips, data centres and power, rather than relying only on cloud companies. In 2026 most still spent more on computing than their fast-growing revenue brought in, relying on enormous fundraising and, increasingly, on debt.</p>
+<p><b>Main companies:</b> OpenAI (US, private), Anthropic (US), Alphabet (US), Meta Platforms (US), SpaceXAI (US).</p>
+<p><b>Other companies:</b> Alibaba (China), Black Forest Labs (Germany, private), ByteDance (China, private), Cohere (Canada, private), DeepSeek (China, private), Microsoft (US), MiniMax (China), Mistral AI (France, private), Moonshot AI (China, private), Reflection AI (US, private), Safe Superintelligence (US, private), Thinking Machines Lab (US, private), Z.ai (Zhipu) (China).</p>
+<h4>Training data: Training data providers</h4>
+<p>Training data providers create, check and license the data AI models learn from, increasingly using skilled human experts. Early models learned mostly from public internet text. Now labs also pay experts to write model answers, rank responses, build practice tasks for AI agents and test what models can do. Researchers expect the stock of usable public text to run out within a few years, so better models depend more and more on data made to order. The work has moved from cheap labelling towards paid expert judgement, and a few large labs buy most of it.</p>
+<p><b>Main companies:</b> Mercor (US, private), Surge AI (US, private), Scale AI (US, private), Handshake (US, private), Turing (US, private).</p>
+<p><b>Other companies:</b> Innodata (US), Invisible Technologies (US, private).</p>
+<h3>Users city</h3>
+<p>The Users city stands for the people and businesses who use AI. They pay through chatbot subscriptions, fees for each use of a model, and business contracts. Everything upstream ultimately depends on their spending: if it grows more slowly than expected, every layer of the chain feels it.</p>
+  </section>
+  <!-- map as text: end -->
 
 
 </main>

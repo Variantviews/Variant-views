@@ -559,4 +559,10 @@ def main():
 
 
 if __name__ == "__main__":
+    # Keep the plain-text version of the theses in index.html in step with content/ (it can never stop the tracker)
+    try:
+        import text_version
+        text_version.write()
+    except Exception as e:
+        print(f"Text version not updated: {e}")
     main()

@@ -1,5 +1,6 @@
 /* AI trade page: search.
-   Finds companies by name, ticker or short name ("Hon Hai", "TSMC", "NVDA"), and layers by name. Results show a
+   Finds companies by name, ticker or short name ("Hon Hai", "TSMC", "NVDA"), and by name the sectors (districts) and
+   sub-sectors (areas and layers) of the map. Results show a
    company's name and its layers only, never its ticker. Choosing a company moves the view to its layer, lights its
    tile and opens its profile; a company in several layers asks which one first. Arrow keys move through the results,
    Enter chooses, Escape closes. */
@@ -21,9 +22,9 @@
     box = document.getElementById('search-box');
     btn = document.getElementById('btn-search');
     input = h('input', {
-      type: 'search', id: 'search-input', class: 'ait-search-input', placeholder: 'Search companies, layers or places',
+      type: 'search', id: 'search-input', class: 'ait-search-input', placeholder: 'Search companies, sectors, or sub-sectors',
       autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'search-results',
-      'aria-autocomplete': 'list', 'aria-label': 'Search companies, layers or places',
+      'aria-autocomplete': 'list', 'aria-label': 'Search companies, sectors, or sub-sectors',
     });
     list = h('ul', { id: 'search-results', class: 'ait-results', role: 'listbox', 'aria-label': 'Results' });
     status = h('p', { class: 'vh', role: 'status', 'aria-live': 'polite' });
@@ -77,12 +78,15 @@
     const q = norm(text);
     if (!q) return [];
     const found = [];
+    // an area of the map that is one layer (Future power, The grid) lends the layer its name
+    const areaNames = new Map();
+    for (const g of A.D.groups.values()) if (g.reuseLayer) areaNames.set(g.reuseLayer, (areaNames.get(g.reuseLayer) || []).concat(norm(g.name)));
     for (const c of A.D.companyList) {
       const s = score(c.search, q);
       if (s) found.push({ kind: 'company', c, s });
     }
     for (const L of A.D.layers.values()) {
-      const s = score([norm(L.name)], q);
+      const s = score([norm(L.name), ...(areaNames.get(L.id) || [])], q);
       if (s >= 60) found.push({ kind: 'layer', L, s: s - 5 });
     }
     for (const d of A.D.districtList) {
@@ -130,14 +134,14 @@
       results = chooser.layers.map((e) => ({ kind: 'pick', layer: e.layer }));
     } else if (!results.length) {
       list.appendChild(h('li', { class: 'ait-result-none', role: 'presentation' },
-        'Nothing matches \u201c' + input.value.trim() + '\u201d. Try a short name or a ticker.'));
+        'Nothing matches \u201c' + input.value.trim() + '\u201d. Search works with the names of companies, sectors and sub-sectors, not with other keywords.'));
     } else {
       results.forEach((r, i) => {
         const kids = r.kind === 'company'
           ? [h('span', { class: 'r-name' }, h('span', null, marked(r.c.name)), r.c.private ? h('span', { class: 'tag' }, 'Private') : null), h('span', { class: 'r-sub' }, layerNames(r.c))]
           : r.kind === 'layer' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.L.name))), h('span', { class: 'r-sub' }, whereIs(r.L))]
-          : r.kind === 'district' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.d.name))), h('span', { class: 'r-sub' }, 'District')]
-          : [h('span', { class: 'r-name' }, h('span', null, marked(r.g.name))), h('span', { class: 'r-sub' }, 'Area in ' + A.D.district(r.g.district).name)];
+          : r.kind === 'district' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.d.name))), h('span', { class: 'r-sub' }, 'Sector')]
+          : [h('span', { class: 'r-name' }, h('span', null, marked(r.g.name))), h('span', { class: 'r-sub' }, 'Sub-sector in ' + A.D.district(r.g.district).name)];
         list.appendChild(option(i, kids, () => choose(r)));
       });
     }

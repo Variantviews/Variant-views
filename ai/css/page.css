@@ -308,6 +308,9 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 /* On phones the introduction and the hint float over the top of the map instead of pushing it down; the hint fades */
 
 /* The message in the map's place until the first scene is drawn */
+/* (the words come from here, so that tools reading only the HTML do not find them) */
+.ait-loading::before { content: "Loading the map…"; }
+.ait-stage-msg:empty { display: none; }
 .ait-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 15px; color: var(--ait-muted); }
 
 /* The walk's progress bar can be clicked to jump along the walk */
@@ -772,3 +775,20 @@ body.is-list .ait-note { display: none; }
   .ait-search.is-over { position: absolute; top: calc(var(--row) + 20px); left: 12px; width: min(620px, calc(100% - 24px)); margin: 0; z-index: 40; }
 }
 .intro-card:focus { outline: none; }
+
+/* ---------- The map as text (tools/build_text.py): out of sight while the map is there, but still read out by screen
+   readers and found by search engines. Without JavaScript, or if the map cannot load, it is the page. */
+.ait-text { position: absolute; left: 0; top: 0; width: 100%; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+html:not(.js) .ait-text, html.no-map .ait-text { position: static; width: auto; max-width: 760px; height: auto; margin: 0 auto; padding: 24px 0 48px; overflow: visible; clip-path: none; pointer-events: auto; font-family: var(--ait-serif); font-size: 17px; line-height: 1.6; color: var(--ait-ink); }
+.ait-text h2, .ait-text h3, .ait-text h4, .ait-text h5 { margin: 1.4em 0 0.35em; font-family: var(--ait-font); font-weight: 700; line-height: 1.2; }
+.ait-text h2 { margin-top: 0; font-size: 34px; font-stretch: 72%; }
+.ait-text h3 { margin-top: 1.7em; padding-top: 0.7em; border-top: 1px solid var(--ait-rule); font-size: 28px; font-stretch: 72%; }
+.ait-text h4 { font-size: 20px; }
+.ait-text h5 { font-size: 17px; }
+.ait-text p { margin: 0 0 0.7em; }
+html:not(.js) .ait-bar, html:not(.js) .ait-body { display: none; }
+html.no-map .ait-bar { display: none; }
+html.no-map .ait-body { height: auto; }
+html.no-map .ait-stage { height: 120px !important; }
+/* phones: the search box's words, a little narrower so that they fit */
+@media (max-width: 480px) { .ait-search-input::placeholder { font-stretch: 86%; letter-spacing: -0.01em; } }

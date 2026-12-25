@@ -510,6 +510,7 @@ function renderBook(theses, content) {
 
 // ---- Start ------------------------------------------------------------------------
 async function init() {
+  window.vvStarted = true;            // index.html shows its plain-text version if this never runs
   const [hText, lText, pText, cText, qText] = await Promise.all([
     load("portfolio/holdings.csv"), load("data/latest.json"), load("data/performance.csv"), load("content/theses.json"),
     load("content/checkins.json"),
@@ -519,6 +520,7 @@ async function init() {
   renderCheckins(checkins);
   if (!hText) {
     $("#q-change").textContent = "The portfolio data couldn’t be loaded. Refresh the page to try again.";
+    document.documentElement.classList.remove("js");            // the theses can still be read as text
     return;
   }
   const holdings = parseCSV(hText);

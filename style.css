@@ -325,3 +325,14 @@ footer .author { color: var(--ink); }
 .map-card.in-page { display: none; margin-top: 28px; }
 @media (max-width: 999px) { .map-card.in-header { display: none; } .map-card.in-page { display: inline-flex; } }
 @media (prefers-reduced-motion: reduce) { .map-card, .map-card-go svg { transition: none; } }
+
+/* The plain-text version of the theses and check-ins (scripts/text_version.py), for readers and tools without JavaScript.
+   With it, the page's own script draws them instead. */
+.js .no-js { display: none !important; }
+html:not(.js) .chart-wrap, html:not(.js) .book-head, html:not(.js) #portfolio .block:not(#theses) { display: none; }
+.text-version { font-family: var(--serif); font-size: 17.5px; line-height: 1.7; }
+.text-version h3, .text-version h4 { font-family: var(--font); line-height: 1.2; }
+.text-version h3 { margin: 36px 0 8px; padding-top: 18px; border-top: 1px solid var(--t-rule); font-size: 28px; font-weight: 700; font-stretch: var(--cond); }
+.text-version h4 { margin: 20px 0 6px; font-size: 16px; font-weight: 700; }
+.text-version p { margin: 0 0 12px; }
+.text-version ul { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.55; color: var(--t-muted); }

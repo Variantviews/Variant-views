@@ -14,6 +14,7 @@
       await A.D.load();
     } catch (err) {
       document.getElementById('stage-msg').textContent = 'The map data could not be loaded. ' + err.message;
+      document.documentElement.classList.add('no-map');        // show the text version below instead
       return;
     }
     A.sheet.init();
@@ -267,7 +268,7 @@
     const panelScene = s.kind === 'closeup' || s.kind === 'popup';
     const about = v.obj || v.id;
     const keeps = (v.type === 'district' && s.district === v.id) || (panelScene && (s.openedBy || []).includes(about));
-    if (keeps) A.panel.refresh();          // the same card, without its button for going in
+    if (keeps) { A.panel.refresh(); A.panel.fold(); }          // the same card, without its button for going in, folded to its name
     if (!keeps) {
       if (s.kind === 'district') A.panel.open({ type: 'district', id: s.district });
       else if (s.kind === 'landscape') A.panel.home();
