@@ -38,11 +38,14 @@
     await A.stage.show('landscape', ['landscape']);
     A.panel.home();
     // the address names a scene, a part, a card or a stop; otherwise returning readers open on the scene they last looked at
-    const asked = decodeURIComponent(location.hash.slice(1));
-    if (!(asked && await applyAddress(asked))) {
-      const start = A.D.scene(A.remember('scene') || '') ? A.remember('scene') : null;
-      if (start && start !== 'landscape') await app.go(start);
+    // The page always opens on the landscape, unless a link asks for something (#power, #company-tsmc). The address also
+    // follows the reader around, so on a refresh it says only where they were, and is cleared
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'reload' && location.hash) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* not allowed here */ }
     }
+    const asked = decodeURIComponent(location.hash.slice(1));
+    if (asked) await applyAddress(asked);
     if (!asked) A.intro.maybeShow();              // not over something a link led to
   };
 
@@ -257,7 +260,6 @@
     sceneNote();
     backButton();
     if (!(how && how.fromAddress)) toAddress(sceneId);
-    A.remember('scene', sceneId);
     app.announce('Now showing ' + s0name(sceneId) + '.');
 
     const s = A.D.scene(sceneId);
