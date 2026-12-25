@@ -158,7 +158,7 @@ a { color: var(--link); }
 .b-weight { line-height: 1.25; }
 .chip { justify-self: end; min-width: 112px; text-align: center; border-radius: 6px; padding: 5px 10px; background: var(--t-raised); color: var(--t-text); line-height: 1.2; }
 .chip-usd { display: block; font-size: 15px; font-weight: 700; }
-.chip-pct { display: block; font-size: 12.5px; font-weight: 600; opacity: 0.92; }
+.chip-pct { display: block; font-size: 12.5px; font-weight: 600; }
 .terminal .chip.up { background: #17845B; color: #FFFFFF; }
 .terminal .chip.down { background: #B9333F; color: #FFFFFF; }
 .chev { justify-self: end; width: 10px; height: 10px; border-right: 2px solid var(--t-muted); border-bottom: 2px solid var(--t-muted); transform: rotate(45deg) translate(-2px, -2px); }
@@ -336,3 +336,6 @@ html:not(.js) .chart-wrap, html:not(.js) .book-head, html:not(.js) #portfolio .b
 .text-version h4 { margin: 20px 0 6px; font-size: 16px; font-weight: 700; }
 .text-version p { margin: 0 0 12px; }
 .text-version ul { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.55; color: var(--t-muted); }
+
+/* The page's title for search engines and screen readers; the logo stands for it on screen */
+.page-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

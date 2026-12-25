@@ -83,9 +83,11 @@ function buildTheses(holdings, latest, perf) {
     const day = d && isNum(d.day_return_pct) ? d.day_return_pct
       : last && prev && isNum(last[col]) && isNum(prev[col]) ? (last[col] / prev[col] - 1) * 100 : null;
     const cost = (g.weight / 100) * START_VALUE;
-    const value = isNum(ret) ? cost * (1 + ret / 100) : null;
-    const dayGain = isNum(day) && isNum(value) ? value - value / (1 + day / 100) : null;
     const held = g.holdings.filter((h) => !h.sold && !(h.weight === 0 && !h.bought));
+    // the companies' own values added up, so that a thesis always matches what is listed under it; else from its return
+    const value = held.length && held.every((h) => isNum(h.value)) ? held.reduce((sum, h) => sum + h.value, 0)
+      : isNum(ret) ? cost * (1 + ret / 100) : null;
+    const dayGain = isNum(day) && isNum(value) ? value - value / (1 + day / 100) : null;
     const sold = g.holdings.filter((h) => h.sold);
     return {
       ...g, held, sold, id: slug(g.name), ret, day, cost, value, dayGain,
