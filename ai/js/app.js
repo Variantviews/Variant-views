@@ -72,9 +72,11 @@
     body.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');   // a scrollbar's width
     if (document.fullscreenElement) { body.style.removeProperty('--stage-h'); return; }
     const top = document.getElementById('map-view').getBoundingClientRect().top + window.scrollY;
-    const min = A.sheet.isPhone() ? 380 : 480;          // on phones the sheet sits over the bottom of the map
+    const min = A.sheet.isPhone() ? 380 : tight() && !A.sheet.isPhone() ? 260 : 480;          // on phones the sheet sits over the bottom of the map
     // on laptops the map is as tall as the window: scrolled into place it fills the screen, and the footer comes after it
-    const stageH = A.sheet.isPhone() ? Math.round(Math.max(min, Math.min(1200, window.innerHeight - top - 14))) : Math.round(Math.max(min, Math.min(1700, window.innerHeight)));
+    // (a tablet held upright: only as tall as the map can use, or it would stand in a tall empty space)
+    const upright = window.innerHeight > window.innerWidth ? Math.max(480, window.innerWidth * 0.85) : Infinity;
+    const stageH = A.sheet.isPhone() ? Math.round(Math.max(min, Math.min(1200, window.innerHeight - top - 14))) : Math.round(Math.max(min, Math.min(1700, window.innerHeight, upright)));
     body.style.setProperty('--stage-h', stageH + 'px');
     cutCard(stageH);
     // Crossing between the phone and the laptop layout (a page opened in a narrow panel and then widened, say): what was
@@ -100,6 +102,16 @@
     if (!box || box.scrollHeight <= box.clientHeight + 1) e.preventDefault();
   }, { passive: false });
   /* Bring the whole map into the window (laptops), when it is partly above or below it */
+  /* A phone held sideways: the map is as tall as the screen and no taller */
+  const tight = () => window.innerHeight < 480 && window.matchMedia('(pointer: coarse)').matches;
+  /* On a small screen a card leaves little of the map in sight below the site's header, so opening one first moves the page
+     past it: up to the buttons on a phone held upright, to the map itself when held sideways */
+  app.makeRoom = function () {
+    if (!A.sheet.isPhone()) { if (tight()) app.bringMapIn(); return; }
+    if (window.innerHeight >= 740) return;
+    const top = document.querySelector('.ait-bar').getBoundingClientRect().top - 8;
+    if (top > 1) { window.scrollBy({ top, behavior: 'instant' }); A.overlay.uiChanged(); }
+  };
   app.bringMapIn = function () {
     if (A.sheet.isPhone() || document.fullscreenElement) return;
     const top = document.getElementById('map-view').getBoundingClientRect().top;
@@ -336,6 +348,7 @@
     A.overlay.setSelected(oid);
     chooseSide(oid);
     // the first selection means the reader has started: the one-line introduction steps aside (it floats over the map on phones)
+    if (A.panel.cardsOn() || tight()) app.makeRoom();
     A.panel.open(opts.view || viewFor(oid), { full: opts.from === 'panel' || !!opts.full });
     if (!opts.noKeep) keepInView(oid, true); else A.overlay.settleFor(null);
   };
@@ -577,6 +590,13 @@
       const b = A.stage.screenBox(oid);
       if (!b) { settle(null); return; }
       const cam = A.camera.get(), r = openArea(), pad = 16;
+      // on phones, where the card comes up from below, the name counts as part of the thing
+      const at = A.sheet.isPhone() && A.overlay.namePoint(oid);
+      if (at) {
+        const [, y] = A.camera.toScreen(at[0], at[1]), y0 = Math.min(b.y, y - 22), y1 = Math.max(b.y + b.h, y + 22);
+        b.units = { ...b.units, y: b.units.y - (b.y - y0) / cam.k, height: b.units.height + (b.y - y0 + y1 - b.y - b.h) / cam.k };
+        b.y = y0; b.h = y1 - y0;
+      }
       // the view with a box (scene units) in the middle of the open part, no closer than now
       const view = (u, edge, least) => {
         const k = Math.max(least, Math.min(cam.k, (r.right - r.left - 2 * edge) / u.width, (r.bottom - r.top - 2 * edge) / u.height));
@@ -654,6 +674,15 @@
   }
   app.sceneNote = () => (A.D.strings.sceneNotes || {})[app.current()] || null;
 
+  /* Info cards on or off. Off, the card goes and the selection stays; on again, the selection gets its card back */
+  app.setCards = function (on) {
+    document.getElementById('btn-cards').setAttribute('aria-pressed', String(on));
+    A.panel.setCards(on);
+    // on phones the map had moved up to make room for the card: back to the middle, unless the reader has zoomed in
+    const whole = A.stage.openCam();
+    if (!on && A.sheet.isPhone() && A.camera.get().k <= whole.k * 1.05) A.camera.fly(whole, 380);
+    if (on && state.selected) { chooseSide(state.selected); A.panel.open(viewFor(state.selected)); keepInView(state.selected); }
+  };
   app.linesOn = () => state.lines;
   app.setLines = function (on) {
     state.lines = on;
@@ -663,6 +692,7 @@
 
   /* ---------- the row of buttons and the zoom buttons */
   function controls() {
+    document.getElementById('btn-cards').addEventListener('click', () => app.setCards(!A.panel.cardsOn()));
     const lines = document.getElementById('btn-lines');
     lines.addEventListener('click', () => {
       app.setLines(!state.lines);

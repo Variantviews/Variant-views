@@ -83,7 +83,8 @@
     // reader scrolls down it); only in a very wide, short window does it stop at showing half its height
     const k = Math.max(o.fillWidth ? Math.min(kW, kH * 2) : Math.min(kW, kH), 0.01);
     if (o.fillWidth && k > kH) return { cx: b.x + b.w / 2 + (mg.left - mg.right) / 2 / k, cy: b.y - mg.top / k + H / 2 / k, k };
-    const cy = o.restLow ? b.y + b.h + mg.bottom / k - H / 2 / k : b.y + b.h / 2 - (mg.top - mg.bottom) / 2 / k;
+    const low = o.restLow && H - mg.top - mg.bottom - b.h * k < 140;      // (with much room to spare it stands in the middle)
+    const cy = low ? b.y + b.h + mg.bottom / k - H / 2 / k : b.y + b.h / 2 - (mg.top - mg.bottom) / 2 / k;
     return { cx: b.x + b.w / 2 + (mg.left - mg.right) / 2 / k, cy, k };
   };
   C.fitFor = function (b, pad, above) {
@@ -138,7 +139,7 @@
     const lowRoom = !bottomRoom && sceneOpts && sceneOpts.low ? sceneOpts.low / k : 0;
     let cy = axisRoom(c.cy, box.y - mT - (topRoom + high) / k, box.y + box.h + mB + bottomRoom / k, vh, cardRoom.top / k + fy, lowRoom);
     // the landscape rests on its bottom margin when it is shorter than the map: any spare height goes above it
-    if (sceneOpts && sceneOpts.restLow && !bottomRoom && (box.h + mT + mB) * k <= H) cy = box.y + box.h + mB - vh / 2;
+    if (sceneOpts && sceneOpts.restLow && !bottomRoom && (box.h + mT + mB) * k <= H) cy = H - (box.h + mT + mB) * k < 140 ? box.y + box.h + mB - vh / 2 : box.y + box.h / 2 - (mT - mB) / 2;
     // A district scene has a fixed frame round it, drawn on the map: the same place at every zoom, with or without a card
     // open. Where the view is wider than the frame allows, the scene rests in the middle, as it opens
     const fr = sceneOpts && !bottomRoom && sceneOpts.frame;
@@ -260,6 +261,33 @@
     let start = null, moved = false, pinch = null;
     const local = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
+    /* One finger, up or down: the map's or the page's? The page scrolls when the finger starts beside the art, or when the
+       map has nothing further to show that way (as when it is zoomed out), so a phone is never stuck on the map. Sideways
+       drags and two fingers are always the map's. Decided once per touch; the browser then does the scrolling itself. */
+    let owner = null, touchAt = null, touchArt = true;
+    const decide = (dx, dy) => {
+      if (owner || !touchAt || (!dx && !dy)) return owner;
+      if (Math.abs(dx) > Math.abs(dy)) return (owner = 'map');
+      // (the spare room below the art is there to lift things above a phone's card: without a card it does not count)
+      const spare = bottomRoom, way = -Math.sign(dy), card = A.panel && A.panel.isOpen();
+      const y0 = box ? C.toScreen(box.x, box.y)[1] : 0, y1 = box ? C.toScreen(box.x, box.y + box.h)[1] : 0;
+      if (!card && y0 > -12 && y1 < H + 12) return (owner = 'page');        // all of it is in view already
+      if (!card) bottomRoom = 0;
+      const to = clamp({ cx: cam.cx, cy: cam.cy + (way * 40) / cam.k, k: cam.k });
+      bottomRoom = spare;
+      return (owner = touchArt && (to.cy - cam.cy) * way * cam.k > 4 ? 'map' : 'page');
+    };
+    el.addEventListener('touchstart', (e) => {
+      const f = e.touches[0];
+      if (e.touches.length > 1) { owner = 'map'; return; }
+      owner = null; touchAt = [f.clientX, f.clientY]; touchArt = onArt(f);
+    }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+      const f = e.touches[0];
+      if (e.touches.length > 1) owner = 'map';
+      if (decide(f.clientX - touchAt[0], f.clientY - touchAt[1]) !== 'page' && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
     let samples = [];
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button > 0) return;
@@ -287,7 +315,8 @@
         // the scene point first under the fingers' midpoint stays under it
         const wx = (pinch.mid[0] - W / 2) / pinch.cam.k + pinch.cam.cx;
         const wy = (pinch.mid[1] - H / 2) / pinch.cam.k + pinch.cam.cy;
-        push(pinch.cam.k * d / Math.max(pinch.d, 1), wx, wy);
+        // (fingers never go inside by zooming in: that is a double-tap, or Go inside; zooming out past the whole scene still leaves it)
+        if (d < pinch.d) push(pinch.cam.k * d / Math.max(pinch.d, 1), wx, wy);
         const k = Math.min(Math.max(pinch.cam.k * d / Math.max(pinch.d, 1), minK), maxK);
         C.set({ cx: wx - (mid[0] - W / 2) / k, cy: wy - (mid[1] - H / 2) / k, k }, false, true);
         return;
@@ -296,6 +325,7 @@
       const p = local(e);
       const dx = p[0] - start.p[0], dy = p[1] - start.p[1];
       const slop = e.pointerType === 'touch' ? 10 : 5;
+      if (e.pointerType === 'touch' && decide(dx, dy) === 'page') return;
       if (!moved && Math.hypot(dx, dy) < slop) return;
       if (!moved) { moved = true; onGesture(); el.classList.add('is-dragging'); try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
       C.set({ cx: start.cam.cx - dx / start.cam.k, cy: start.cam.cy - dy / start.cam.k, k: start.cam.k }, false, true);
@@ -338,7 +368,7 @@
       // decided once per scroll: started off the art, the whole scroll goes to the page
       // (a sideways swipe is always the map's: the page never scrolls sideways)
       // (in a close-up or pop-up it never does: scrolling the page by accident there is a nuisance)
-      const keep = !!(sceneOpts && sceneOpts.keepScroll) && W > 760;
+      const keep = !!(sceneOpts && sceneOpts.keepScroll) && !A.sheet.isPhone();
       if (e.timeStamp - lastWheel > 250) wheelOnArt = keep || onArt(e) || (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2);
       if (!wheelOnArt) { lastWheel = e.timeStamp; return; }
       const [px, py] = local(e);
@@ -364,7 +394,7 @@
       // Up and down, the page and the map share the scroll: going down, the page first brings the whole map into the
       // window, then the map moves to its limit, then the page goes on to what follows; going up, the same in reverse.
       // (Done by hand, as a browser will not pass a scroll from the page to the map once it has started.)
-      if (Math.abs(dy) >= Math.abs(dx) && W > 760 && !keep && !document.fullscreenElement) {
+      if (Math.abs(dy) >= Math.abs(dx) && !A.sheet.isPhone() && !keep && !document.fullscreenElement) {
         const r = el.getBoundingClientRect(), win = window.innerHeight;
         const first = dy > 0 ? Math.min(dy, Math.max(0, Math.min(r.top, r.bottom - win))) : Math.max(dy, Math.min(0, Math.max(r.bottom - win, r.top)));
         const to = clamp({ cx: cam.cx + dx / cam.k, cy: cam.cy + (dy - first) / cam.k, k: cam.k });

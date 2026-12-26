@@ -62,17 +62,17 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 /* the map runs the full width of the window, so a card can sit right against the screen's edge */
 #map-view { overflow-x: clip; width: calc(100vw - var(--sbw, 0px)); margin-left: calc(50% - (100vw - var(--sbw, 0px)) / 2); }
 #map-view .ait-list { border-radius: 0; border-left: 0; border-right: 0; padding-left: max(22px, calc((100vw - 1680px) / 2 + 24px)); }
-@media (max-width: 760px) { .ait-app { padding: 0 12px 8px; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .ait-app { padding: 0 12px 8px; } }
 
 .ait-bar { display: flex; align-items: center; gap: 6px; padding: 14px 0 6px; }
 .ait-bar .grow { flex: 1; }
 /* On laptops the buttons lie over the top of the map, as white pills like Reset view, and the map can be moved between them */
-/* Their size: half as big again in windows at least 1,000 pixels wide, where the whole row fits (--b scales every part of
+/* Their size: half as big again in windows at least 1,200 pixels wide, where the whole row fits (--b scales every part of
    them, --row is their height; js/core.js, A.rowH, holds the same height for what is placed below them) */
 /* --ct scales all the text on the cards (laptops) */
 :root { --b: 1; --row: 40px; --ct: 1; }
-@media (min-width: 761px) { :root { --ct: 1.2; } }
-@media (min-width: 1000px) { :root { --b: 1.5; --row: 60px; } }
+@media (min-width: 761px), (min-width: 560px) and (orientation: landscape) { :root { --ct: 1.2; } }
+@media (min-width: 1200px) { :root { --b: 1.5; --row: 60px; } }
 .ait-bar.is-over { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 22; gap: calc(6px * var(--b)); padding: 0; pointer-events: none; }
 .ait-bar.is-over > button { pointer-events: auto; }
 .ait-bar.is-over .ait-btn, .ait-bar.is-over .ait-back { min-height: var(--row); gap: calc(8px * var(--b)); padding: 0 calc(14px * var(--b)); border-radius: 999px; background: #FFFFFF; font-size: calc(14.5px * var(--b)); font-weight: 600; box-shadow: 0 1px 3px rgba(22, 32, 44, 0.14); }
@@ -101,8 +101,8 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-seg button[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; }
 .ait-seg button:hover:not([aria-pressed="true"]):not(:disabled) { color: var(--ait-ink); background: var(--ait-raised); }
 .ait-seg button:disabled { opacity: 0.5; cursor: not-allowed; }
-@media (max-width: 620px) {
-  .ait-btn .t { display: none; }            /* icons only on phones; the buttons keep their names */
+@media (max-width: 760px) {
+  .ait-btn .t { display: none; }            /* icons only on phones, also held sideways; the buttons keep their names */
   .ait-btn { padding: 0; width: 44px; justify-content: center; }
   .ait-btn .ait-switch { display: none; }
   .ait-btn[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); }
@@ -117,7 +117,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-stage {
   /* no frame: the map is drawn on the page itself, and its art fades out at the edges */
   position: absolute; inset: 0; overflow: hidden; border: 0; border-radius: 0;
-  background: transparent; touch-action: none; -webkit-user-select: none; user-select: none;
+  background: transparent; touch-action: pan-y; -webkit-user-select: none; user-select: none;
 }
 .ait-art {
   /* the art fades out at the map's edges; this layer stays still while the art inside it moves and zooms */
@@ -199,7 +199,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
   font-family: var(--ait-font); font-size: 12px; font-weight: 600; line-height: 1.35;
 }
 .ll:hover, .ll.is-hover { background: var(--dc); color: #FFFFFF; }
-@media (max-width: 760px) { .ll { font-size: 11px; padding: 1px 6px; border-width: 1.25px; } }   /* a little smaller on phones */
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .ll { font-size: 11px; padding: 1px 6px; border-width: 1.25px; } }   /* a little smaller on phones */
 .ll.is-selected { background: var(--dci); border-color: var(--dci); color: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) { .ln-g { animation: none; } .ait-world > svg.ait-scene { transition: none; } }
 
@@ -229,7 +229,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-note { margin: 10px 0 0; max-width: none; width: calc(50% + (100vw - var(--sbw, 0px)) / 2 - 24px); font-size: 14px; line-height: 1.5; color: var(--ait-muted); }
 .ait-note b { font-weight: 600; color: var(--ait-ink); }
 .p-scene-note { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait-note { display: none !important; }
   .p-scene-note { display: block; }
 }
@@ -258,7 +258,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-cclose svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .ait-stage.is-closeup .ait-zoom { right: 52px; bottom: 52px; }
 .ait-viewport.is-closeup ~ .ait-zoom { right: 52px; bottom: 52px; }
-@media (max-width: 760px) {
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait-cframe { inset: 0; border-radius: 0; border: 0; box-shadow: none; }
   .ait-viewport.is-closeup .ait-world > svg.is-front,
   .ait-viewport.is-closeup .ait-labels,
@@ -276,7 +276,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-panel:not(.is-compact) .ait-expand .ex-open { display: none; }
 .ait-panel:not(.is-compact) .ait-expand .ex-shut { display: inline; }
 .ait-panel .p-head { margin-right: 88px; }
-@media (min-width: 761px) {
+@media (min-width: 761px), (min-width: 560px) and (orientation: landscape) {
   .ait-panel.is-compact { top: calc(var(--row) + 24px); bottom: auto; width: auto; max-width: min(560px, 70%); }
   .ait-panel.is-compact .ait-panel-scroll { overflow: hidden; padding: 10px 14px 10px 16px; }
   .ait-panel.is-compact .p-kicker, .ait-panel.is-compact .p-sub { display: none; }
@@ -291,7 +291,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
   .ait-panel.is-compact .p-head { margin-right: 84px; }
   .ait-panel.is-compact .p-title { display: block; max-width: 100%; margin: 0; font-size: calc(18px * var(--ct)); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (max-width: 760px) { .ait-expand { display: none; } .ait-panel .p-head { margin-right: 0; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .ait-expand { display: none; } .ait-panel .p-head { margin-right: 0; } }
 
 /* A selected area or district: its traced outline as a glowing white rim (a faint grey edge, a soft white glow, a crisp line) */
 /* Follow a chip: the outline of the part a stop is about, in its district's colour with a white edge */
@@ -321,7 +321,7 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-world.is-teleport > svg { transition: none !important; }
 
 /* The reading panel (laptops): slightly tighter text and less padding, so more fits on a screen */
-@media (min-width: 761px) {
+@media (min-width: 761px), (min-width: 560px) and (orientation: landscape) {
   .ait-panel:not(.is-compact) .ait-panel-scroll { padding: 18px 26px 28px; }
   .ait-panel .p-text p, .ait-panel .p-note p { font-size: calc(16px * var(--ct)); line-height: 1.55; }
   .ait-panel:not(.is-compact) .p-title { font-size: calc(26px * var(--ct)); }
@@ -377,14 +377,14 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .p-bar-back { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: none; color: var(--ait-link); cursor: pointer; }
 .p-bar-back svg { width: 16px; height: 16px; }
 .ait-panel .ait-close { z-index: 5; }   /* above the card's slim bar */
-@media (max-width: 760px) { .p-bar { display: none; } .ait-panel .p-head { margin-right: 0; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .p-bar { display: none; } .ait-panel .p-head { margin-right: 0; } }
 
 /* Full screen: the map and its card fill the screen */
 #map-view:fullscreen { height: 100vh; background: var(--ait-bg); padding: 12px; box-sizing: border-box; }
 #map-view:fullscreen .ait-stage { inset: 12px; }
 #map-view:fullscreen .ait-list { inset: 12px; }
 .ait-zoom button[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; }
-@media (max-width: 760px) { #zoom-full { display: none; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { #zoom-full { display: none; } }
 
 /* The back button: up one level, as fast as it is pressed */
 .ait-back {
@@ -402,11 +402,11 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .ait-reset svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .ait-viewport.is-closeup ~ .ait-reset { right: 50px; bottom: calc(50px + max(0px, var(--card-cut, 0px) - 10px)); }
 .is-touring .ait-reset { display: none; }
-@media (min-width: 761px) {      /* as big as the buttons at the top */
+@media (min-width: 761px), (min-width: 560px) and (orientation: landscape) {      /* as big as the buttons at the top */
   .ait-reset { min-height: var(--row); gap: calc(8px * var(--b)); padding: 0 calc(14px * var(--b)) 0 calc(12px * var(--b)); border-radius: 999px; font-size: calc(14px * var(--b)); }
   .ait-reset svg { width: calc(16px * var(--b)); height: calc(16px * var(--b)); }
 }
-@media (max-width: 760px) {      /* phones: the mark alone, above the card's title bar */
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {      /* phones: the mark alone, above the card's title bar */
   .ait-reset { right: 10px; min-height: 44px; width: 44px; padding: 0; justify-content: center; }
   .ait-reset span { display: none; }
   body:not(.is-panel-closed) .ait-reset { bottom: 88px; }
@@ -416,7 +416,7 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .ait-back:hover { background: var(--ait-raised); }
 .ait-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (pointer: coarse) { .ait-back { min-height: 44px; } }
-@media (max-width: 760px) { .ait-viewport.is-closeup ~ .ait-back { top: 10px; left: 10px; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .ait-viewport.is-closeup ~ .ait-back { top: 10px; left: 10px; } }
 
 /* Things that open a close-up or pop-up: a small magnifier on their name, and a brief glow on arriving in a scene */
 .lbl-ico { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--ait-on); stroke-width: 2.4; stroke-linecap: round; }
@@ -424,7 +424,7 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 /* a tag under the open card's name: its own follows, quieter (left off on phones, for room) */
 .lbl-in { font-weight: 500; opacity: 0.72; }
 .lbl-in:empty { display: none; }
-@media (max-width: 760px) { .lbl-in { display: none; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .lbl-in { display: none; } }
 /* the way in: a name with an inside carries the small glass, and once selected reads Go inside */
 .lbl-look { display: inline-flex; }
 .lbl-go { display: none; align-items: center; gap: 5px; margin-left: 3px; padding-left: 9px; border-left: 1px solid rgba(255, 255, 255, 0.35); font-weight: 600; }
@@ -433,7 +433,7 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .lbl.is-selected .lbl-look { display: none; }
 .lbl.is-selected:hover .lbl-go { text-decoration: underline; text-underline-offset: 3px; }
 .is-touring .lbl-go { display: none !important; }
-@media (max-width: 760px) { .lbl.is-district:not(.is-selected) .lbl-look { display: none; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .lbl.is-district:not(.is-selected) .lbl-look { display: none; } }
 .mk-hint { fill: var(--lc); fill-opacity: 0.08; stroke: var(--lc); stroke-width: 7; stroke-opacity: 0.55; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .mk-hint { animation: none; } }
 
@@ -444,7 +444,7 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .ait-zoom button:hover { background: var(--ait-raised); }
 .ait-zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (max-width: 760px) {
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait-zoom { top: 10px; bottom: auto; right: 10px; }   /* clear of the bottom sheet */
 }
 
@@ -458,7 +458,7 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .ait-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .ait-panel .p-head { margin-right: 88px; }   /* clear of its two buttons: expand and close */
 /* Desktop: the card floats over the art, on whichever side leaves what was clicked in view, and slides in and out */
-@media (min-width: 761px) {
+@media (min-width: 761px), (min-width: 560px) and (orientation: landscape) {
   /* flush to the screen's edge, from below the buttons to the foot of the map; rounded only on the side facing the map */
   .ait-panel {
     position: absolute; top: calc(var(--row) + 24px); bottom: var(--card-cut, 0px); right: 0; width: var(--card-w); z-index: 20;
@@ -475,8 +475,8 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
   .ait-body.has-card.card-compact:not(.card-left) .ait-cclose { top: calc(var(--row) + 82px); }      /* below the small card when it sits on that side */
   .ait-body.has-card .ait-list { padding-right: calc(var(--card-w) + 36px); }
 }
-@media (min-width: 761px) and (prefers-reduced-motion: reduce) { .ait-panel { transition: none; } }
-@media (max-width: 760px) {
+@media (min-width: 761px) and (prefers-reduced-motion: reduce), (min-width: 560px) and (orientation: landscape) and (prefers-reduced-motion: reduce) { .ait-panel { transition: none; } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait-close { top: 6px; right: 6px; width: 44px; height: 44px; }
   .ait .ait-sheet-bar { padding-right: 52px; }
   .ait-panel .p-head { margin-right: 0; }
@@ -494,7 +494,7 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .ait-panel-scroll:focus { outline: none; }
 
 /* Phones: the panel becomes a bottom sheet over the map */
-@media (max-width: 760px) {
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait { --stage-h: clamp(420px, calc(100svh - 196px), 900px); }
   .ait-body { display: block; }
   .ait-stage { height: var(--stage-h); }
@@ -673,7 +673,7 @@ body.is-list .ait-note { display: none; }
 .li-co-btn { width: 100%; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; text-align: left; font-family: var(--ait-font); font-size: 14px; color: var(--ait-ink); }
 .li-co-btn:hover { background: var(--ait-raised); }
 .li-co-meta { font-size: 12.5px; color: var(--ait-muted); }
-@media (max-width: 760px) {
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait-list { height: auto; min-height: var(--stage-h); padding: 14px 12px 120px; }
   .li-cos { padding-left: 40px; grid-template-columns: 1fr; }
   .ait-results { right: 0; }
@@ -707,7 +707,7 @@ body.is-list .ait-note { display: none; }
 .tour-exit svg { width: 18px; height: 18px; }
 .ait-btn#btn-follow[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); }
 /* phones: the walk's card takes the bottom sheet's place, so the map above it stays clear; close-ups use Back alone */
-@media (max-width: 760px) {
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
   .ait-tour { position: fixed; top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; z-index: 35; padding: 12px 12px 10px; max-height: 46svh; overflow-y: auto; }
   .tour-text { font-size: 14.5px; }
   .ait-cclose { display: none !important; }
@@ -740,7 +740,7 @@ body.is-list .ait-note { display: none; }
 /* ---------- The first-visit introduction */
 .ait-intro { border: 0; padding: 0; background: transparent; width: min(620px, calc(100vw - 32px)); max-width: none; overflow: visible; }
 .ait-intro::backdrop { background: rgba(22, 32, 44, 0.38); }
-.intro-card { position: relative; display: flex; flex-direction: column; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow: hidden; background: var(--ait-surface); border: 1px solid var(--ait-rule); border-radius: 14px; box-shadow: 0 22px 54px rgba(22, 32, 44, 0.28); }
+.intro-card { position: relative; display: flex; flex-direction: column; max-height: calc(100vh - 40px); max-height: calc(100svh - 40px); max-height: calc(100dvh - 40px); overflow: hidden; background: var(--ait-surface); border: 1px solid var(--ait-rule); border-radius: 14px; box-shadow: 0 22px 54px rgba(22, 32, 44, 0.28); }
 .intro-kicker { margin: 0; font-size: calc(13.5px * var(--ct)); font-weight: 600; color: var(--ait-muted); }
 .intro-title { margin: 0 0 6px; font-family: var(--ait-font); font-size: calc(22px * var(--ct)); font-weight: 700; font-stretch: var(--ait-cond); line-height: 1.2; }
 .intro-text { margin: 0; font-family: var(--ait-serif); font-size: calc(16px * var(--ct)); line-height: 1.5; }
@@ -768,10 +768,10 @@ body.is-list .ait-note { display: none; }
 
 /* ---------- Last updated */
 .ait-updated { margin: 10px 0 26px; font-size: 13px; color: var(--ait-muted); }
-@media (max-width: 760px) { .ait-updated { margin-bottom: 96px; } }  /* room for the sheet's peek */
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .ait-updated { margin-bottom: 96px; } }  /* room for the sheet's peek */
 
 /* laptops: the search box opens just below the buttons, over the map */
-@media (min-width: 761px) {
+@media (min-width: 761px), (min-width: 560px) and (orientation: landscape) {
   .ait-search.is-over { position: absolute; top: calc(var(--row) + 20px); left: 12px; width: min(620px, calc(100% - 24px)); margin: 0; z-index: 40; }
 }
 .intro-card:focus { outline: none; }
@@ -792,3 +792,25 @@ html.no-map .ait-body { height: auto; }
 html.no-map .ait-stage { height: 120px !important; }
 /* phones: the search box's words, a little narrower so that they fit */
 @media (max-width: 480px) { .ait-search-input::placeholder { font-stretch: 86%; letter-spacing: -0.01em; } }
+
+/* ---------- Phones held sideways (and other very short windows): the laptop's layout, card at the side, in smaller sizes */
+@media (max-height: 479px) and (min-width: 560px) and (orientation: landscape) {
+  :root { --ct: 1; --b: 1; --row: 40px; }
+  .ait-body { --card-w: clamp(280px, 44%, 400px); }
+  .ait-tour { width: min(360px, 44%); padding: 12px 14px; max-height: calc(100% - var(--row) - 34px); box-sizing: border-box; }
+}
+/* Follow a chip: a long step scrolls inside its card, so that Back and Next always stay in reach */
+.ait-tour:not([hidden]) { display: flex; flex-direction: column; }
+.ait-tour .tour-text { flex: 0 1 auto; min-height: 48px; overflow-y: auto; overscroll-behavior: contain; }
+.ait-tour > :not(.tour-text) { flex: none; }
+
+/* iPhones: no grey flash on what is tapped (it lights up on the map anyway) */
+.ait-viewport, .ait-bar, .ait-panel { -webkit-tap-highlight-color: transparent; }
+
+/* the short welcome of a first visit */
+.ait-intro:has(.is-welcome) { max-width: min(480px, calc(100vw - 32px)); }
+.intro-first { margin-top: 10px; color: var(--ait-muted); }
+.intro-more { display: inline-flex; align-items: center; min-height: 40px; margin: 8px 0 -10px; padding: 0; border: 0; background: none; font-family: var(--ait-font); font-size: calc(14px * var(--ct)); font-weight: 500; color: var(--ait-link); white-space: pre; cursor: pointer; }
+.intro-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.intro-actions .p-go { white-space: nowrap; }
+@media (max-width: 359px) { .intro-actions .p-go { padding: 0 11px; } }

@@ -15,7 +15,8 @@
   };
   I.isOpen = () => !!(dlg && dlg.open);
 
-  /* On someone's first visit the About panel opens by itself, once per browser (it replaced a one-line welcome) */
+  /* On someone's first visit a short welcome opens by itself, once per browser: what this is, the two things to know, and
+     the way in. "How to use the map" turns it into the whole About panel, which the About button always opens */
   I.maybeShow = function () {
     if (A.remember('intro') === 'seen') return;
     A.remember('intro', 'seen');
@@ -35,12 +36,16 @@
     // the x stays in the corner while the text scrolls
     const x = h('button', { type: 'button', class: 'intro-x intro-main', 'aria-label': 'Close', onclick: I.close });
     x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    dlg.replaceChildren(h('div', { class: 'intro-card', tabindex: '-1' },
+    const whole = [h('p', { class: 'intro-text' }, S.intro),
+        h('h3', { class: 'intro-sub' }, S.help.title),
+        h('dl', { class: 'help-list' }, S.introSteps.flatMap(step), follow)];
+    const welcome = () => [h('p', { class: 'intro-text' }, S.welcome[0]), h('p', { class: 'intro-text intro-first' }, A.touchWords(S.welcome[1])),
+        h('button', { type: 'button', class: 'intro-more', onclick: () => I.open(null) }, S.help.title,
+          h('span', { 'aria-hidden': 'true' }, ' \u203a'))];
+    dlg.replaceChildren(h('div', { class: 'intro-card' + (first ? ' is-welcome' : ''), tabindex: '-1' },
       h('div', { class: 'intro-scroll', tabindex: '0', role: 'group', 'aria-labelledby': 'intro-title' },
         h('h2', { class: 'intro-title', id: 'intro-title' }, S.pageTitle),
-        h('p', { class: 'intro-text' }, S.intro),
-        h('h3', { class: 'intro-sub' }, S.help.title),
-        h('dl', { class: 'help-list' }, S.introSteps.flatMap(step), follow)),
+        first ? welcome() : whole),
       h('div', { class: 'intro-actions' },
         h('button', { type: 'button', class: 'p-go intro-explore', onclick: I.close }, 'Explore the map'),
         h('button', { type: 'button', class: 'p-go secondary', onclick: () => { I.close(); A.follow.start(); } }, 'Follow a chip')),

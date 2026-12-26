@@ -50,6 +50,7 @@
     // (the second release of the mouse button, wherever it lands, rather than the browser's own double-click: the first
     // click draws arrows and opens a card, and one appearing under the mouse would stop the browser counting it)
     document.addEventListener('mouseup', (e) => { if (e.button === 0 && e.detail === 2 && A.camera.lastPointer !== 'touch') onDouble(e); }, true);
+    watchTaps();
     A.camera.setReach(St.overArt);
     // the grab hand only over the art: elsewhere the map is just part of the page
     let cursorFrame = 0, lastXY = null;
@@ -571,27 +572,36 @@
   }
   /* A tap or click on an object or its label. Phones have no double-click, so on a touch screen a tap on something
      that opens (a district, a part with a close-up) waits a moment: a second tap opens it, otherwise it is selected. */
-  let pending = null;
   St.tap = function (id) {
-    // a second click or tap straight after the first belongs to it, even if names have moved and it lands on another part
+    // a second click straight after the first belongs to it, even if names have moved and it lands on another part
     const was = clicks[clicks.length - 1];
-    if (was && was.id && was.id !== id && performance.now() - was.t < 300) { if (pending && pending.id === was.id) id = was.id; else return; }
-    const o = A.D.obj(id);
-    const twice = was && was.id === id && performance.now() - was.t < 400;
+    if (was && was.id && was.id !== id && performance.now() - was.t < 300) return;
     noteClick(id);
-    const opens = o && ((o.kind === 'district' && A.D.district(o.district).scene) || o.opens);
-    if (A.camera.lastPointer === 'touch' && !opens && twice) { clicks = []; A.app.expandCard(); return; }      // a double-tap
-    if (A.camera.lastPointer !== 'touch' || !opens) { A.app.select(id, { from: 'map' }); return; }
-    const now = performance.now();
-    if (pending && pending.id === id && now - pending.t < 360) {
-      clearTimeout(pending.timer);
-      pending = null;
-      St.enter(id);
-      return;
-    }
-    if (pending) clearTimeout(pending.timer);
-    pending = { id, t: now, timer: setTimeout(() => { pending = null; A.app.select(id, { from: 'map' }); }, 300) };
+    // a tap opens the card at once, like a click; a second tap soon after goes inside (watchTaps)
+    if (A.camera.lastPointer === 'touch') firstTap = lastUp && performance.now() - lastUp.t < 700 ? { id, x: lastUp.x, y: lastUp.y, t: lastUp.t } : null;
+    A.app.select(id, { from: 'map' });
   };
+  /* Double-taps are read from the fingers themselves, not from clicks: the first tap opens a card, which can move the map
+     or put the card under the second one. Two taps in nearly the same place within half a second go inside what the first
+     one landed on */
+  let firstTap = null, lastUp = null;
+  function watchTaps() {
+    let down = null;
+    document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') down = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; }, true);
+    document.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'touch' || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) { down = null; return; }
+      down = null;
+      const now = performance.now(), f = firstTap;
+      lastUp = { x: e.clientX, y: e.clientY, t: now };
+      firstTap = null;
+      if (!f || busy || now - f.t > 500 || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 48 || !St.canEnter(f.id)) return;
+      clicks = [];
+      const swallow = (c) => { c.stopPropagation(); c.preventDefault(); };      // this tap's click is not for what is under it now
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener('click', swallow, true), 400);
+      St.enter(f.id);
+    }, true);
+  }
   /* A double-click goes inside a district, or a part with a close-up or pop-up; on anything else, a part or an arrow, it
      opens the whole card, where one click opens the small one. It goes by what its first click landed on, as selecting
      that can set the map gliding before the second click */

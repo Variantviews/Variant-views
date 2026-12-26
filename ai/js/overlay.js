@@ -255,6 +255,8 @@
   O.shownExits = () => exitGroups.map((g) => ({ place: g.place, toward: g.toward, origin: g.origin || null, key: g.key, label: g.label || null, items: g.items.map((i) => Object.assign({}, i)) }));
   O.openExitFor = (toward) => { const g = exitGroups.find((x) => x.toward === toward); if (g) openExit(g); };
   O.exitGroups = () => exitGroups.slice();
+  /* Where a part's own name stands, in the scene's units */
+  O.namePoint = (id) => { const L = labels.find((x) => x.id === id); return L ? [L.x, L.y] : null; };
   /* Where the names of the parts joined to the selection stand, in the scene's units */
   O.partners = () => {
     const ids = new Set(shown.flatMap((l) => [l.from, l.to]));

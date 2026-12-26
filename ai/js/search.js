@@ -46,7 +46,10 @@
     input.value = '';
     chooser = null;
     hideList();
-    input.focus();
+    // on phones the keyboard takes half the screen: the box goes to the top, so that the results have the rest
+    const top = box.getBoundingClientRect().top - 8;
+    if (A.sheet.isPhone() && top > 1) window.scrollBy({ top, behavior: 'instant' });
+    input.focus({ preventScroll: true });
   };
   /* quietly: a click elsewhere closes it, and keeps the keyboard where the click went */
   S.close = function (quietly) {

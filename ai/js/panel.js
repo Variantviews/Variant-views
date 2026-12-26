@@ -32,7 +32,12 @@
   let open = false;
   P.current = () => stack[stack.length - 1] || { type: 'home' };
   P.isOpen = () => open;
+  /* The Info cards button: while it is off nothing opens a card; what is selected still lights up on the map */
+  let cards = true;
+  P.cardsOn = () => cards;
+  P.setCards = function (on) { cards = on; if (!on && open) P.close(); };
   P.open = function (view, opts) {
+    if (!cards) return;
     forceFull = !!(opts && opts.full) || !startsSmall(view);
     motion = 'swap'; stack = [view]; show(); render(); };
   P.isCompact = () => mode === 'compact' && !forceFull && !document.body.classList.contains('is-list');
@@ -59,6 +64,7 @@
   }
   let lastTitle = '';
   P.push = function (view, opts) {
+    if (!cards) return;
     // a step deeper opens whole; an arrow clicked on the map (fromMap) opens like anything else there
     forceFull = !(opts && opts.fromMap) || !startsSmall(view);
     if (stack.length) stack[stack.length - 1].scroll = body.scrollTop;      // remembered for the back arrow

@@ -339,3 +339,10 @@ html:not(.js) .chart-wrap, html:not(.js) .book-head, html:not(.js) #portfolio .b
 
 /* The page's title for search engines and screen readers; the logo stands for it on screen */
 .page-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Phones: justified text leaves wide gaps between words in a narrow column, so it is set to the left there */
+@media (max-width: 640px) { .prose p, .writeup-text > p, .writeup-text .change > p { text-align: left; } }
+/* fingers need more to aim at than a line of text */
+@media (pointer: coarse) { .sold-link { display: inline-block; padding: 9px 0; margin: -9px 0; } }
+/* iPhones enlarge text by themselves when turned sideways, unless told not to */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

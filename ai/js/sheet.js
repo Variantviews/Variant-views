@@ -4,7 +4,7 @@
   'use strict';
   const A = window.AIT;
   const S = (A.sheet = {});
-  const phone = window.matchMedia('(max-width: 760px)');
+  const phone = window.matchMedia('(max-width: 559px), (max-width: 760px) and (orientation: portrait)')      /* (as in page.css; held sideways, a phone gets the laptop's layout) */;
   let panel, bar, title, toggle, justDragged = false;
 
   S.isPhone = () => phone.matches;

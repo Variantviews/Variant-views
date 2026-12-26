@@ -146,5 +146,5 @@
   }
 
   /* The height of the buttons over the map (page.css, --row) */
-  A.rowH = () => (window.matchMedia('(min-width: 1000px)').matches ? 60 : 40);
+  A.rowH = () => (window.matchMedia('(min-width: 1200px)').matches ? 60 : 40);
 })();
