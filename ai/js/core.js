@@ -81,7 +81,7 @@
   /* Returns a fresh <svg> element for a scene. Each file's private IDs (shared symbols such as trees and people)
      get the scene's name in front, so two scenes on the page at once never mix up their symbols. Clickable IDs
      and their points are unique across all files and stay as drawn. */
-  A.loadArt = async function (scene) {
+  async function artText(scene) {
     if (!artCache[scene]) {
       let text;
       const inline = document.getElementById('art-' + scene);   // <script type="image/svg+xml"> in the built page
@@ -93,6 +93,19 @@
       }
       artCache[scene] = prefixIds(text, scene);
     }
+    return artCache[scene];
+  }
+  /* Fetch scenes ahead, one after the other, once the page has nothing better to do, so that going inside does not wait
+     for the network (not for readers who ask their browser to save data) */
+  A.fetchAhead = async function (scenes) {
+    if (navigator.connection && navigator.connection.saveData) return;
+    for (const s of scenes) {
+      await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2500 }) : setTimeout(r, 400)));
+      try { await artText(s); } catch (e) { /* it is fetched again when asked for */ }
+    }
+  };
+  A.loadArt = async function (scene) {
+    await artText(scene);
     const doc = new DOMParser().parseFromString(artCache[scene], 'image/svg+xml');
     const svg = doc.documentElement;
     if (svg.nodeName !== 'svg') throw new Error('The ' + scene + ' artwork could not be read');

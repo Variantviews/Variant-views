@@ -175,8 +175,9 @@
   };
 
   /* ---------- loading */
-  async function ensure(sid) {
-    if (svgs[sid]) return svgs[sid];
+  const coming = {};                                        // scenes being made ready: asked for twice, made once
+  const ensure = (sid) => (svgs[sid] ? Promise.resolve(svgs[sid]) : coming[sid] || (coming[sid] = make(sid).finally(() => { delete coming[sid]; })));
+  async function make(sid) {
     const el = await A.loadArt(sid);
     el.removeAttribute('width');
     el.removeAttribute('height');
@@ -579,8 +580,18 @@
     noteClick(id);
     // a tap opens the card at once, like a click; a second tap soon after goes inside (watchTaps)
     if (A.camera.lastPointer === 'touch') firstTap = lastUp && performance.now() - lastUp.t < 700 ? { id, x: lastUp.x, y: lastUp.y, t: lastUp.t } : null;
+    clearTimeout(cardTimer);
+    if (A.camera.lastPointer === 'touch' && St.canEnter(id)) {
+      // it lights up at once, but the card waits for a possible second tap: it would jump up between the two
+      A.app.select(id, { from: 'map', hold: true });
+      const o = A.D.obj(id), sid = o.kind === 'district' ? A.D.district(o.district).scene : o.opens;
+      setTimeout(() => ensure(sid).catch(() => {}), 30);       // made ready between the two taps
+      cardTimer = setTimeout(() => { if (St.selected() === id && !busy) A.app.select(id, { from: 'map' }); }, 320);
+      return;
+    }
     A.app.select(id, { from: 'map' });
   };
+  let cardTimer = 0;
   /* Double-taps are read from the fingers themselves, not from clicks: the first tap opens a card, which can move the map
      or put the card under the second one. Two taps in nearly the same place within half a second go inside what the first
      one landed on */
@@ -591,10 +602,11 @@
     document.addEventListener('pointerup', (e) => {
       if (e.pointerType !== 'touch' || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) { down = null; return; }
       down = null;
-      const now = performance.now(), f = firstTap;
+      const now = e.timeStamp, f = firstTap;          // (when the finger lifted, however busy the phone was)
       lastUp = { x: e.clientX, y: e.clientY, t: now };
       firstTap = null;
       if (!f || busy || now - f.t > 500 || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 48 || !St.canEnter(f.id)) return;
+      clearTimeout(cardTimer);
       clicks = [];
       const swallow = (c) => { c.stopPropagation(); c.preventDefault(); };      // this tap's click is not for what is under it now
       document.addEventListener('click', swallow, { capture: true, once: true });

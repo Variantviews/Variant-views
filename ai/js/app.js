@@ -46,6 +46,7 @@
     }
     const asked = decodeURIComponent(location.hash.slice(1));
     if (asked) await applyAddress(asked);
+    setTimeout(() => A.fetchAhead([...A.D.districts.values()].map((d) => d.scene).filter(Boolean)), 1200);
     if (!asked) A.intro.maybeShow();              // not over something a link led to
   };
 
@@ -348,6 +349,7 @@
     A.overlay.setSelected(oid);
     chooseSide(oid);
     // the first selection means the reader has started: the one-line introduction steps aside (it floats over the map on phones)
+    if (opts.hold) { A.overlay.settleFor(null); return; }           // lit up; the card follows (stage.js, St.tap)
     if (A.panel.cardsOn() || tight()) app.makeRoom();
     A.panel.open(opts.view || viewFor(oid), { full: opts.from === 'panel' || !!opts.full });
     if (!opts.noKeep) keepInView(oid, true); else A.overlay.settleFor(null);
