@@ -52,7 +52,7 @@
     const wide = small ? 0.96 : 1.06, u = { x: b.x + b.width * (1 - wide) / 2, y: b.y - b.height * 0.06, w: b.width * wide, h: b.height * (key === '5' ? 1.12 : small ? 1.4 : 1.5) };
     const r = { l: !small && open && p.left < W / 2 ? p.right + 24 : 10, r: !small && open && p.left >= W / 2 ? p.left - 24 : W - 10, t: bar + 12, b: H - 14 };
     if (!small && key === '2' && r.l > 20) r.r -= 130;           // room for the step's own card on the right
-    if (small) { r.t = bar + 26; r.b = open ? p.top - 6 : H - ch - 60; }           // (the step's own card lies on the info card)
+    if (small) { r.t = key === '3' ? bar + 26 + ch + 10 : bar + 26; r.b = (open ? p.top : H - 20) - (key === '3' ? 8 : ch + 20); }
     const whole = A.stage.openCam().k, k = Math.max(whole, Math.min((r.r - r.l) / u.w, (r.b - r.t) / u.h, whole * (small ? 3.4 : 1.45)));
     return { cx: u.x + u.w / 2 - ((r.l + r.r) / 2 - v.left - size.w / 2) / k, cy: u.y + u.h / 2 - ((r.t + r.b) / 2 - v.top - size.h / 2) / k, k };
   }
@@ -121,8 +121,7 @@
       const to = closer(s.key);
       A.overlay.settleFor(to);
       await A.camera.fly(to, 650, true);            // (closer than a reader could zoom)
-      if (phone() && s.key !== '5') await wait(1000);        // a moment with the whole info card, before the step's own lies on it
-      if (!root) return;
+
     }
     await settled();
     if (!root) return;
@@ -193,10 +192,7 @@
     };
     let c = s.sides.concat(['below', 'above']).map(put).reduce((a, b) => (b.cost < a.cost - 1 ? b : a));
     if (!phone() && s.key === '2') { const right = put('right'); if (right.cost < 90000) c = right; }           // beside the district, not on it
-    // phones, steps two to four: at the foot of the screen, over the info card, so that the map stays free. The arrow is
-    // then a short one of its own, just below what it points at
-    const foot = phone() && ['2', '3', '4'].includes(s.key);
-    if (foot) c = { side: 'below', x: (W - cw) / 2, y: H - ch - 10 };
+    if (phone() && s.key === '2' && panel && panel.top - ch - 10 > t.y + t.h + 22) c = { side: 'below', x: (W - cw) / 2, y: panel.top - ch - 10 };       // just above the info card
     // at the switches it stands beside the info card, and stays there while the card comes and goes
     if (s.stay) {
       if (beside.at !== at || beside.w !== W || beside.h !== H) beside = { at, w: W, h: H, x: panel && panel.width < W * 0.8 && panel.left < W / 2 && c.x < panel.right + 16 ? Math.min(W - cw - m, panel.right + 16) : c.x };
@@ -213,7 +209,6 @@
       const left = c.side === 'left';
       a = [left ? c.x + cw : c.x, near(py + 34, c.y + 26, c.y + ch - 26)]; e = [left ? t.x - 7 : t.x + t.w + 7, py]; q = [(a[0] + e[0]) / 2, py - 2];
     }
-    if (foot) { a = [near(px + 34, 20, W - 20), e[1] + 58]; q = [px + 2, e[1] + 34]; }
     const an = Math.atan2(e[1] - q[1], e[0] - q[0]), L = small ? 13 : 18, tip = (d) => [e[0] - L * Math.cos(an + d), e[1] - L * Math.sin(an + d)].map((v) => v.toFixed(1)).join(' ');
     const d = `M${a.map(Math.round)} Q${q.map(Math.round)} ${e.map(Math.round)}M${tip(0.5)}L${e.map(Math.round)}L${tip(-0.5)}`, w = small ? 4.5 : 6;
     const box = `x="${t.x.toFixed(1)}" y="${t.y.toFixed(1)}" width="${t.w.toFixed(1)}" height="${t.h.toFixed(1)}" rx="${Math.min(t.round, t.h / 2)}"`;
