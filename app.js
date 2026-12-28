@@ -633,3 +633,23 @@ function trackReading() {
 }
 
 init();
+
+/* The tabs, the logo and the map button on touch screens: iPhones can spend the first tap on a hover effect, so a short touch
+   that does not move opens the link itself (the AI page does the same in ai/js/taps.js) */
+(() => {
+  let from = null;
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches[0], a = e.touches.length === 1 && e.target.closest && e.target.closest(".tabs a, .brand, .map-card");
+    from = a ? { a, x: t.clientX, y: t.clientY, t: e.timeStamp } : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (from && Math.hypot(e.touches[0].clientX - from.x, e.touches[0].clientY - from.y) > 10) from = null;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const f = from;
+    from = null;
+    if (!f || !e.cancelable || e.timeStamp - f.t > 700) return;       // (a long press is left to the phone)
+    e.preventDefault();
+    f.a.click();
+  }, { passive: false });
+})();

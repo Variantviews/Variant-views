@@ -590,6 +590,7 @@
   /* Move the map so the selected object and its label are in view, and clear of the bottom sheet on phones.
      Nothing moves if they are already in view; an object too big for the space left is fitted. */
   function keepInView(oid, picked) {
+    if (A.steps.isOpen()) return;                 // the first steps choose their own view (steps.js)
     // (picked: just selected, so the arrows and names are laid out for the view the map ends up at)
     const settle = (to) => { if (picked && state.selected === oid) A.overlay.settleFor(to); };
     const run = () => {

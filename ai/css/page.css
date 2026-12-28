@@ -855,5 +855,16 @@ html.no-map .ait-stage { height: 120px !important; }
 @keyframes coach-point { 50% { transform: translate(var(--ax), var(--ay)); } }
 .coach-card.is-nudged { animation: coach-nudge 0.36s ease; }
 @keyframes coach-nudge { 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
-@media (max-width: 559px) { .coach-card { max-width: 300px; padding: 14px 16px 12px; } .coach-count { font-size: 12px; } .coach-title { font-size: 21px; } .coach-text { font-size: 14px; } }
+/* phones: small, so that the map has the screen: the count and the buttons share the first row */
+@media (max-width: 559px) {
+  .coach-card { display: grid; grid-template-columns: 1fr auto; align-items: center; width: min(330px, calc(100vw - 20px)); max-width: none; padding: 5px 8px 10px 14px; border-radius: 12px; }
+  .coach-count { grid-area: 1 / 1; margin: 0; font-size: 12px; }
+  .coach-foot { grid-area: 1 / 2; min-height: 36px; margin: 0; gap: 4px; }
+  .coach-foot button { min-height: 36px; font-size: 13.5px; }
+  .coach-skip { padding: 0 10px; }
+  .coach-next { min-height: 30px; padding: 0 14px; }
+  .coach-title { grid-column: 1 / -1; padding-right: 6px; font-size: 18px; }
+  .coach-text { grid-column: 1 / -1; margin-top: 2px; padding-right: 6px; font-size: 13px; line-height: 1.35; }
+}
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .is-intro .ait-panel[data-sheet="half"] { transform: translateY(70%); } }
 @media (prefers-reduced-motion: reduce) { .coach-arrow, .coach-card.is-nudged { animation: none; } .coach-card { transition: none; } }

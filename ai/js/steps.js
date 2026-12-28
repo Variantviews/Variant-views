@@ -34,15 +34,29 @@
   const phone = () => A.sheet.isPhone();
   const LIST = [
     { key: '1', target: district, sides: ['left', 'right', 'below', 'above'], act: () => A.app.select(HOME, { from: 'map' }), next: 1 },
-    { key: '2', target: () => rectOf(words(), 7, 12), ring: true, near: onLine, sides: ['right', 'below', 'left', 'above'], act: () => A.app.openLine(theLine().id), next: 2 },
-    { key: '3', target: () => rectOf(document.getElementById('btn-lines'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], button: 'Next', stay: true, act: () => A.app.setLines(!A.app.linesOn()) },          // (the card and arrows of step 2 stay, so that switching shows)
+    { key: '2', target: () => rectOf(words(), 7, 12), ring: true, near: onLine, sides: ['right', 'below', 'left', 'above'], act: () => A.app.openLine(theLine().id), next: 2, view: true },
+    { key: '3', target: () => rectOf(document.getElementById('btn-lines'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], button: 'Next', stay: true, act: () => A.app.setLines(!A.app.linesOn()), view: 'phone' },          // (the card and arrows of step 2 stay, so that switching shows)
     { key: '4', target: () => rectOf(document.getElementById('btn-cards'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], button: 'Next', stay: true, act: () => A.app.setCards(!A.panel.cardsOn()) },
-    { key: '5', target: district, sides: ['left', 'right', 'below', 'above'], twice: true, act: () => A.stage.enter(HOME), next: 5, before: clear },
+    { key: '5', target: district, sides: ['left', 'right', 'below', 'above'], twice: true, act: () => A.stage.enter(HOME), next: 5, before: clear, view: 'phone' },
     { key: '6', target: () => rectOf(document.getElementById('btn-back'), 5, phone() ? 26 : 99), ring: true, sides: ['below'], act: () => A.app.back(), next: 6 },
     { key: '7', target: () => rectOf(document.getElementById('btn-about'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], act: openAbout, button: 'Done', before: clear },
   ];
-  function clear() { A.app.closePanel(); A.app.deselect(); A.app.fitView(); }
+  function clear() { A.app.closePanel(); A.app.deselect(); if (phone()) A.camera.fly(A.stage.openCam(), 480); else A.app.fitView(); }
   function openAbout() { T.end(); A.intro.open(document.getElementById('btn-about')); }
+
+  /* From the second step on the map is closer to Data centres, with the arrow from Manufacturing below it: a little on
+     laptops, far more on phones, where it fills what the cards leave free */
+  function closer(key) {
+    const v = document.getElementById('viewport').getBoundingClientRect(), size = A.camera.size(), W = window.innerWidth, H = window.innerHeight, small = phone();
+    const b = A.stage.screenBox(HOME).units, bar = document.getElementById('btn-lines').getBoundingClientRect().bottom, p = document.getElementById('panel').getBoundingClientRect(), open = A.panel.isOpen(), ch = card.offsetHeight;
+    const u = { x: b.x - b.width * 0.03, y: b.y - b.height * 0.06, w: b.width * 1.06, h: b.height * (key === '5' ? 1.12 : 1.5) };
+    const r = { l: !small && open && p.left < W / 2 ? p.right + 24 : 10, r: !small && open && p.left >= W / 2 ? p.left - 24 : W - 10, t: bar + 12, b: H - 14 };
+    if (!small && key === '2' && r.l > 20) r.r -= 130;           // room for the step's own card on the right
+    if (small) { r.t = key === '3' ? bar + 26 + ch + 10 : bar + 26; r.b = (open ? p.top : H - 20) - (key === '3' ? 8 : ch + 20); }
+    const whole = A.stage.openCam().k, k = Math.max(whole, Math.min((r.r - r.l) / u.w, (r.b - r.t) / u.h, whole * (small ? 2.8 : 1.45), A.camera.limits().maxK));
+    return { cx: u.x + u.w / 2 - ((r.l + r.r) / 2 - v.left - size.w / 2) / k, cy: u.y + u.h / 2 - ((r.t + r.b) / 2 - v.top - size.h / 2) / k, k };
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /* ---------- starting and ending */
   T.isOpen = () => !!root;
@@ -63,6 +77,7 @@
     card = h('div', { class: 'coach-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'coach-title', tabindex: '-1' });
     root.append(art, card);
     document.body.append(root);
+    document.body.classList.add('is-intro');        // on phones the info card opens lower
     rest().forEach((e) => { e.inert = true; });
     // nothing but the step's own thing answers: no scrolling, zooming or dragging, and no shortcuts
     root.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
@@ -77,6 +92,7 @@
   T.end = function () {
     if (!root) return;
     A.remember('steps', 'seen');
+    document.body.classList.remove('is-intro');
     cancelAnimationFrame(frame);
     document.removeEventListener('keydown', keys, true);
     rest().forEach((e) => { e.inert = false; });
@@ -98,11 +114,27 @@
     root.classList.add('is-moving');
     const s = LIST[at];
     if (s.before) s.before();
+    write(s);
+    if (s.view && (s.view === true || phone())) {
+      await wait(phone() ? 420 : 80);               // the info card finds its place first
+      if (!root) return;
+      const to = closer(s.key);
+      A.overlay.settleFor(to);
+      await A.camera.fly(to, 650);
+    }
     await settled();
     if (!root) return;
     let t = s.target();
     if (!t && s.key.startsWith('2')) { at = 2; return show(); }        // no room for the arrow's words here: on to the switches
     if (t && (t.y < 4 || t.y + t.h > window.innerHeight - 4)) { window.scrollBy({ top: t.y < 4 ? t.y - 60 : t.y + t.h - window.innerHeight + 60, behavior: 'instant' }); t = s.target(); }
+    drawn = '';
+    draw();
+    root.classList.remove('is-moving');
+    card.focus({ preventScroll: true });
+    lastHit = 0;
+    busy = false;
+  }
+  function write(s) {
     const S = A.D.strings.firstSteps[s.key], n = parseInt(s.key, 10), touch = A.touchWords;
     card.replaceChildren(...[
       h('p', { class: 'coach-count' }, n + ' of 7'),
@@ -113,12 +145,6 @@
         // (for the keyboard, which cannot reach the map while the rest of the page waits)
         s.act ? h('button', { type: 'button', class: 'coach-do', onclick: go }, n === 5 ? 'Go inside' : n === 6 ? 'Go back' : n === 7 ? 'Open About' : s.stay ? 'Switch' : 'Do it for me') : null,
         s.button ? h('button', { type: 'button', class: 'coach-next', onclick: on }, s.button) : null].filter(Boolean))].filter(Boolean));
-    drawn = '';
-    draw();
-    root.classList.remove('is-moving');
-    card.focus({ preventScroll: true });
-    lastHit = 0;
-    busy = false;
   }
   function on() { if (busy) return; if (at === LIST.length - 1) { T.end(); return; } at++; show(); }
   async function go() {
@@ -153,7 +179,7 @@
     const W = window.innerWidth, H = window.innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, key = [W, H, cw, ch, at, ...[t.x, t.y, t.w, t.h].map(Math.round)].join();
     if (key === drawn) return;
     drawn = key;
-    const small = W < 560, m = small ? 10 : 16, gap = small ? 44 : 70, px = t.x + t.w / 2, py = t.y + t.h / 2;
+    const small = W < 560, m = small ? 10 : 16, gap = small ? (s.stay ? 26 : 38) : 70, px = t.x + t.w / 2, py = t.y + t.h / 2;
     // the first side with room, clear of the info card if it can be
     const p = document.getElementById('panel').getBoundingClientRect(), panel = A.panel.isOpen() && p.width ? p : null;
     const put = (side) => {
@@ -164,6 +190,8 @@
       return { side, x: x1, y: y1, cost: off * 1000 + over / 100 };
     };
     let c = s.sides.concat(['below', 'above']).map(put).reduce((a, b) => (b.cost < a.cost - 1 ? b : a));
+    if (!phone() && s.key === '2') { const right = put('right'); if (right.cost < 90000) c = right; }           // beside the district, not on it
+    if (phone() && s.key === '2' && panel && panel.top - ch - 10 > t.y + t.h + 22) c = { side: 'below', x: (W - cw) / 2, y: panel.top - ch - 10 };       // just above the info card
     // at the switches it stands beside the info card, and stays there while the card comes and goes
     if (s.stay) {
       if (beside.at !== at || beside.w !== W || beside.h !== H) beside = { at, w: W, h: H, x: panel && panel.width < W * 0.8 && panel.left < W / 2 && c.x < panel.right + 16 ? Math.min(W - cw - m, panel.right + 16) : c.x };

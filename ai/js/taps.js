@@ -21,7 +21,7 @@
     from = null;
     if (!f || e.touches.length || !e.cancelable || e.timeStamp - f.t > 700) return;
     const el = f.el.nodeType === 1 ? f.el : f.el.parentElement;
-    if (!el || !el.closest('.ait-app, #intro, #coach') || el.closest('input, textarea, select')) return;
+    if (!el || !el.closest('.ait-app, #intro, #coach, .top') || el.closest('input, textarea, select')) return;
     e.preventDefault();
     const [x, y] = at(e.changedTouches[0]);
     // (what was touched, or what has taken its place if the map drew it afresh meanwhile)
