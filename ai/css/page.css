@@ -866,5 +866,14 @@ html.no-map .ait-stage { height: 120px !important; }
   .coach-title { grid-column: 1 / -1; padding-right: 6px; font-size: 18px; }
   .coach-text { grid-column: 1 / -1; margin-top: 2px; padding-right: 6px; font-size: 13px; line-height: 1.35; }
 }
-@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .is-intro .ait-panel[data-sheet="half"] { transform: translateY(70%); } }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
+  /* the info card shows its whole text and nothing else: its other parts do not answer during the intro anyway */
+  .is-intro .ait-panel[data-sheet="half"] { transform: none; height: auto; max-height: 68svh; }
+  .is-intro .ait-panel :is(.p-back, .p-head, .p-actions, .p-section, .ait-sheet-btn, .ait-close) { display: none; }
+  .is-intro .ait-sheet-bar { min-height: 38px; padding-bottom: 0; }
+  .is-intro .ait-panel-scroll { padding: 2px 16px 14px; }
+  .is-intro .ait-panel .p-text { margin: 0; }
+  .is-intro .ait-panel .ait-panel-scroll :is(p:not(.p-label), .p-examples, .p-ex) { margin: 0 0 4px; font-size: 14px !important; line-height: 1.38 !important; }
+  .is-intro .ait-panel .p-label { margin: 0 0 4px; font-size: 13px; }
+}
 @media (prefers-reduced-motion: reduce) { .coach-arrow, .coach-card.is-nudged { animation: none; } .coach-card { transition: none; } }
