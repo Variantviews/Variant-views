@@ -346,3 +346,16 @@ html:not(.js) .chart-wrap, html:not(.js) .book-head, html:not(.js) #portfolio .b
 @media (pointer: coarse) { .sold-link { display: inline-block; padding: 9px 0; margin: -9px 0; } }
 /* iPhones enlarge text by themselves when turned sideways, unless told not to */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Narrow phones: the companies' table in slightly narrower letters, so that all five columns fit without sideways scrolling */
+@media (max-width: 389px) {
+  .row-body { padding-left: 12px; padding-right: 10px; }
+  .terminal table { font-size: 12.5px; font-stretch: 84%; }
+  .terminal th, .terminal td { padding-right: 6px; }
+  .terminal th:last-child, .terminal td:last-child { padding-right: 0; }
+  .terminal td.r small { white-space: normal; text-wrap: balance; }
+}
+@media (max-width: 349px) {
+  .terminal table { font-size: 12px; font-stretch: 74%; }
+  .terminal th, .terminal td { padding-right: 5px; }
+}

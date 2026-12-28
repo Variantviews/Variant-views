@@ -102,8 +102,8 @@ body.ait { background: var(--ait-bg); color: var(--ait-ink); }
 .ait-seg button:hover:not([aria-pressed="true"]):not(:disabled) { color: var(--ait-ink); background: var(--ait-raised); }
 .ait-seg button:disabled { opacity: 0.5; cursor: not-allowed; }
 @media (max-width: 760px) {
-  .ait-btn .t { display: none; }            /* icons only on phones, also held sideways; the buttons keep their names */
-  .ait-btn { padding: 0; width: 44px; justify-content: center; }
+  .ait-bar.is-over .ait-btn { padding: 0 11px; gap: 6px; font-size: 13px; }            /* held sideways: names, but no switches */
+  .ait-bar:not(.is-over) .ait-btn .t { display: none; }
   .ait-btn .ait-switch { display: none; }
   .ait-btn[aria-pressed="true"] { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); }
   .ait-seg button { padding: 0 12px; }
@@ -647,6 +647,8 @@ button.tag.p-size:hover { color: var(--ait-ink); border-color: var(--ait-muted);
 .ait-result[aria-selected="true"], .ait-result:hover { background: var(--ait-raised); }
 .r-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; }
 .r-sub { font-size: 13px; color: var(--ait-muted); }
+.r-def { font-family: var(--ait-serif); font-size: 14px; line-height: 1.4; color: var(--ait-ink); }
+.ait-result.is-plain { cursor: default; }
 .ait-result-head, .ait-result-none { padding: 8px 10px; font-size: 14px; color: var(--ait-muted); }
 .ait-result-head { font-weight: 600; color: var(--ait-ink); }
 
@@ -791,7 +793,7 @@ html.no-map .ait-bar { display: none; }
 html.no-map .ait-body { height: auto; }
 html.no-map .ait-stage { height: 120px !important; }
 /* phones: the search box's words, a little narrower so that they fit */
-@media (max-width: 480px) { .ait-search-input::placeholder { font-stretch: 86%; letter-spacing: -0.01em; } }
+@media (max-width: 480px) { .ait-search-input::placeholder { font-size: 14px; font-stretch: 84%; letter-spacing: -0.01em; } }
 
 /* ---------- Phones held sideways (and other very short windows): the laptop's layout, card at the side, in smaller sizes */
 @media (max-height: 479px) and (min-width: 560px) and (orientation: landscape) {
@@ -807,10 +809,51 @@ html.no-map .ait-stage { height: 120px !important; }
 /* iPhones: no grey flash on what is tapped (it lights up on the map anyway) */
 .ait-viewport, .ait-bar, .ait-panel { -webkit-tap-highlight-color: transparent; }
 
-/* the short welcome of a first visit */
-.ait-intro:has(.is-welcome) { max-width: min(480px, calc(100vw - 32px)); }
-.intro-first { margin-top: 10px; color: var(--ait-muted); }
+/* About: the way back to the first steps */
 .intro-more { display: inline-flex; align-items: center; min-height: 40px; margin: 8px 0 -10px; padding: 0; border: 0; background: none; font-family: var(--ait-font); font-size: calc(14px * var(--ct)); font-weight: 500; color: var(--ait-link); white-space: pre; cursor: pointer; }
 .intro-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .intro-actions .p-go { white-space: nowrap; }
 @media (max-width: 359px) { .intro-actions .p-go { padding: 0 11px; } }
+
+/* Phones held upright: five even buttons, each with a short word under its icon */
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) {
+  .ait-bar:not(.is-over) { gap: 5px; padding: 10px 0 6px; }
+  .ait-bar:not(.is-over) .grow { display: none; }
+  .ait-bar:not(.is-over) .ait-btn { flex: 1 1 0; min-width: 0; width: auto; min-height: 52px; padding: 6px 0 5px; flex-direction: column; justify-content: center; gap: 3px; }
+  .ait-bar:not(.is-over) .ait-btn::after { content: attr(data-short); font-size: 11px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
+}
+/* Back, after the other buttons: dark, so that it is found where it appears */
+.ait-bar.is-over .ait-back { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); }
+.ait-bar.is-over .ait-back:hover { background: #2B3A4C; }
+/* Follow a chip: the words take the room that is left, and the buttons stay at the foot of a card of one size */
+.ait-tour .tour-text { flex: 1 1 auto; }
+.tour-next { min-width: calc(76px * var(--ct)); justify-content: center; }
+.ait-tour { box-sizing: border-box; --tour-max: calc(100% - var(--row) - 40px); }
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .ait-tour { --tour-max: 46svh; } }
+/* held sideways the two switches are plain buttons, dark while on */
+@media (max-width: 760px) { .ait-bar.is-over .ait-btn[aria-pressed="true"], .ait-bar.is-over .ait-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--ait-ink); color: #FFFFFF; border-color: var(--ait-ink); } }
+
+/* ---------- The first steps (steps.js): the page dimmed but for one thing, a card beside it and an arrow between */
+.coach { position: fixed; inset: 0; z-index: 900; touch-action: none; }
+.coach-art, .coach-art svg { position: absolute; inset: 0; display: block; }
+.coach-card { position: absolute; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(380px, calc(100vw - 20px)); padding: 18px 20px 16px; border-radius: 14px; background: var(--ait-ink); color: #FFFFFF; font-family: var(--ait-font); box-shadow: 0 14px 40px rgba(22, 32, 44, 0.35); transition: opacity 0.15s ease; }
+.coach-card:focus { outline: none; }
+.coach-count { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: #8FD3B4; }
+.coach-title { margin: 0; font-size: 26px; font-weight: 700; font-stretch: 78%; line-height: 1.15; }
+.coach-text { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: #D5DDE8; }
+.coach-foot { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 10px; }
+.coach-foot button { min-height: 40px; border: 0; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer; }
+.coach-skip { padding: 0 12px 0 0; background: none; color: #B9C4D3; }
+.coach-skip:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+.coach-next { margin-left: auto; padding: 0 18px; background: #FFFFFF; color: var(--ait-ink); font-weight: 700; }
+.coach-next:hover { background: #E1E8F3; }
+.coach-foot button:focus-visible { outline: 2px solid #8FD3B4; outline-offset: 2px; }
+.coach-do:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.coach-do { padding: 0 12px; background: #2B3A4C; color: #FFFFFF; }
+.coach.is-moving .coach-card, .coach.is-moving .coach-arrow { opacity: 0; }
+.coach-arrow { animation: coach-point 1.1s ease-in-out infinite; }
+@keyframes coach-point { 50% { transform: translate(var(--ax), var(--ay)); } }
+.coach-card.is-nudged { animation: coach-nudge 0.36s ease; }
+@keyframes coach-nudge { 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
+@media (max-width: 559px) { .coach-card { max-width: 300px; padding: 14px 16px 12px; } .coach-count { font-size: 12px; } .coach-title { font-size: 21px; } .coach-text { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .coach-arrow, .coach-card.is-nudged { animation: none; } .coach-card { transition: none; } }

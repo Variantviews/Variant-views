@@ -1,7 +1,8 @@
 /* AI trade page: search.
    Finds companies by name, ticker or short name ("Hon Hai", "TSMC", "NVDA"), and by name the sectors (districts) and
-   sub-sectors (areas and layers) of the map. Results show a
-   company's name and its layers only, never its ticker. Choosing a company moves the view to its layer, lights its
+   sub-sectors (areas and layers) of the map. The terms of the Glossary are found too, by any of their forms: they show
+   their definition and lead to the sub-sector where they matter most (sources/term-places.tsv), if there is one. A
+   company's result shows its name and its layers only, never its ticker. Choosing a company moves the view to its layer, lights its
    tile and opens its profile; a company in several layers asks which one first. Arrow keys move through the results,
    Enter chooses, Escape closes. */
 (function () {
@@ -22,9 +23,9 @@
     box = document.getElementById('search-box');
     btn = document.getElementById('btn-search');
     input = h('input', {
-      type: 'search', id: 'search-input', class: 'ait-search-input', placeholder: 'Search companies, sectors, or sub-sectors',
+      type: 'search', id: 'search-input', class: 'ait-search-input', placeholder: 'Search companies, sectors, sub-sectors, or terms',
       autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'search-results',
-      'aria-autocomplete': 'list', 'aria-label': 'Search companies, sectors, or sub-sectors',
+      'aria-autocomplete': 'list', 'aria-label': 'Search companies, sectors, sub-sectors, or terms',
     });
     list = h('ul', { id: 'search-results', class: 'ait-results', role: 'listbox', 'aria-label': 'Results' });
     status = h('p', { class: 'vh', role: 'status', 'aria-live': 'polite' });
@@ -77,32 +78,54 @@
     }
     return best;
   }
+  /* singular and plural alike: foundry and foundries, wafer and wafers */
+  const root = (s) => s.replace(/(ies|y|es|s)$/, '');
+  /* the terms, each with the form that fits what was typed best. A term typed in full comes right after a name typed in
+     full; half-typed, it comes after the names */
+  let terms = null;
+  function findTerms(q) {
+    terms = terms || (A.D.strings.glossary || []).map((g) => ({ g, forms: g.forms.map((f) => ({ f, n: norm(f) })) }));
+    const out = [];
+    for (const { g, forms } of terms) {
+      let s = 0, by = '';
+      for (const { f, n } of forms) {
+        const v = n === q ? 90 : n.startsWith(q) && q.length >= 2 ? 50 - Math.min(5, (n.length - q.length) / 4) : q.length >= 3 && (' ' + n).includes(' ' + q) ? 42 : 0;
+        if (v > s) { s = v; by = f; }
+      }
+      // (the form is shown when it is another word than the term: Flash, also NAND)
+      if (s) { const a = root(norm(g.term)), b = root(norm(by)); out.push({ kind: 'term', g, s, by: a.startsWith(b) || b.startsWith(a) ? '' : by }); }
+    }
+    return out;
+  }
   S.find = function (text) {
     const q = norm(text);
     if (!q) return [];
-    const found = [];
+    const found = findTerms(q), termTyped = found.some((r) => r.s === 90);
+    const whole = (name, s) => (q.length > 3 && root(norm(name)) === root(q) ? 100 : s);
     // an area of the map that is one layer (Future power, The grid) lends the layer its name
     const areaNames = new Map();
     for (const g of A.D.groups.values()) if (g.reuseLayer) areaNames.set(g.reuseLayer, (areaNames.get(g.reuseLayer) || []).concat(norm(g.name)));
     for (const c of A.D.companyList) {
-      const s = score(c.search, q);
+      let s = score(c.search, q);
+      // a product that is also a term (CoWoS, CUDA) shows what it means first, then who makes it
+      if (s === 100 && termTyped && norm(c.name) !== q && !(c.ticker || '').toLowerCase().split(/[^a-z0-9]+/).includes(q)) s = 88;
       if (s) found.push({ kind: 'company', c, s });
     }
     for (const L of A.D.layers.values()) {
-      const s = score([norm(L.name), ...(areaNames.get(L.id) || [])], q);
+      const s = whole(L.name, score([norm(L.name), ...(areaNames.get(L.id) || [])], q));
       if (s >= 60) found.push({ kind: 'layer', L, s: s - 5 });
     }
     for (const d of A.D.districtList) {
-      const s = score([norm(d.name)], q);
+      const s = whole(d.name, score([norm(d.name)], q));
       if (s >= 60) found.push({ kind: 'district', d, s: s - 4 });
     }
     for (const g of A.D.groups.values()) {
       if (g.reuseLayer) continue;                 // an area that is one layer is found as that layer
-      const s = score([norm(g.name)], q);
+      const s = whole(g.name, score([norm(g.name)], q));
       if (s >= 60) found.push({ kind: 'group', g, s: s - 6 });
     }
-    const nameOf = (r) => (r.c || r.L || r.d || r.g).name;
-    found.sort((a, b) => b.s - a.s || (a.kind === b.kind ? 0 : a.kind === 'company' ? -1 : 1) || nameOf(a).length - nameOf(b).length);
+    const nameOf = (r) => (r.kind === 'term' ? r.g.term : (r.c || r.L || r.d || r.g).name);
+    found.sort((a, b) => b.s - a.s || (a.kind === b.kind ? 0 : a.kind === 'company' || b.kind === 'term' ? -1 : 1) || nameOf(a).length - nameOf(b).length);
     return found.slice(0, 8);
   };
 
@@ -137,15 +160,21 @@
       results = chooser.layers.map((e) => ({ kind: 'pick', layer: e.layer }));
     } else if (!results.length) {
       list.appendChild(h('li', { class: 'ait-result-none', role: 'presentation' },
-        'Nothing matches \u201c' + input.value.trim() + '\u201d. Search works with the names of companies, sectors and sub-sectors, not with other keywords.'));
+        'Nothing matches \u201c' + input.value.trim() + '\u201d. Search finds companies, sectors and sub-sectors by name, and terms such as HBM or EUV.'));
     } else {
       results.forEach((r, i) => {
-        const kids = r.kind === 'company'
+        const at = r.kind === 'term' && r.g.layer ? A.D.layer(r.g.layer) : null;
+        const kids = r.kind === 'term'
+          ? [h('span', { class: 'r-name' }, h('span', null, marked(r.g.term)), h('span', { class: 'tag' }, r.by ? 'Term, also ' + r.by : 'Term')),
+            h('span', { class: 'r-def' }, r.g.def), at ? h('span', { class: 'r-sub' }, 'Opens ' + at.name) : null].filter(Boolean)
+          : r.kind === 'company'
           ? [h('span', { class: 'r-name' }, h('span', null, marked(r.c.name)), r.c.private ? h('span', { class: 'tag' }, 'Private') : null), h('span', { class: 'r-sub' }, layerNames(r.c))]
           : r.kind === 'layer' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.L.name))), h('span', { class: 'r-sub' }, whereIs(r.L))]
           : r.kind === 'district' ? [h('span', { class: 'r-name' }, h('span', null, marked(r.d.name))), h('span', { class: 'r-sub' }, 'Sector')]
           : [h('span', { class: 'r-name' }, h('span', null, marked(r.g.name))), h('span', { class: 'r-sub' }, 'Sub-sector in ' + A.D.district(r.g.district).name)];
-        list.appendChild(option(i, kids, () => choose(r)));
+        const li = option(i, kids, () => choose(r));
+        if (r.kind === 'term' && !at) { li.classList.add('is-plain'); li.setAttribute('aria-disabled', 'true'); }      // only a definition: nothing to open
+        list.appendChild(li);
       });
     }
     mark();
@@ -173,6 +202,10 @@
 
   /* ---------- choosing */
   function choose(r, layerId) {
+    if (r.kind === 'term') {
+      if (r.g.layer) { finish(); A.app.showLayer(r.g.layer); }
+      return;
+    }
     if (r.kind === 'district' || r.kind === 'group') {
       finish();
       A.app.select(r.kind === 'district' ? 'land-' + r.d.id : r.g.object, { from: 'panel' });

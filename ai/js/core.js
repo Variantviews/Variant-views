@@ -77,6 +77,12 @@
     return res.json();
   };
 
+  /* What the address asks for; one that cannot be read (a stray % in it) is taken as it is */
+  A.hash = function () {
+    const raw = location.hash.slice(1);
+    try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  };
+
   const artCache = {};
   /* Returns a fresh <svg> element for a scene. Each file's private IDs (shared symbols such as trees and people)
      get the scene's name in front, so two scenes on the page at once never mix up their symbols. Clickable IDs

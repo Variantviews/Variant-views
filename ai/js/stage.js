@@ -308,7 +308,7 @@
       const pts = A.$$('.hot[data-district]', svgs.landscape).map((g) => svgs.landscape.querySelector('#' + CSS.escape(g.id) + '-lbl'))
         .filter(Boolean).map((c) => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
       const x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]));
-      const k = Math.min(Math.max((size.w - 150) / Math.max(x1 - x0, 1), fit.k), fit.k * 2.3);
+      const k = Math.min(Math.max((size.w - 104) / Math.max(x1 - x0, 1), fit.k), fit.k * 2.3);
       return { cx: (x0 + x1) / 2, cy: fit.cy + 36 / k, k };
     }
     return fit;

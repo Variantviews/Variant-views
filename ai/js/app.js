@@ -38,16 +38,12 @@
     await A.stage.show('landscape', ['landscape']);
     A.panel.home();
     // the address names a scene, a part, a card or a stop; otherwise returning readers open on the scene they last looked at
-    // The page always opens on the landscape, unless a link asks for something (#power, #company-tsmc). The address also
-    // follows the reader around, so on a refresh it says only where they were, and is cleared
-    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (nav && nav.type === 'reload' && location.hash) {
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* not allowed here */ }
-    }
-    const asked = decodeURIComponent(location.hash.slice(1));
-    if (asked) await applyAddress(asked);
+    // A visit opens on the landscape, unless the address asks for something (#power, #company-tsmc). The address follows the
+    // reader around, so a refresh keeps their place
+    const asked = A.hash();
+    const known = !!asked && (await applyAddress(asked)) !== false;        // (an address that means nothing counts as none)
     setTimeout(() => A.fetchAhead([...A.D.districts.values()].map((d) => d.scene).filter(Boolean)), 1200);
-    if (!asked) A.intro.maybeShow();              // not over something a link led to
+    if (!known) A.steps.maybeStart();              // not over something a link led to
   };
 
   /* On laptops the map takes the height of the screen below what sits above it (the header; on phones the buttons too, and the
@@ -60,7 +56,7 @@
     const get = (id) => document.getElementById(id), map = get('map-view'), bar = document.querySelector('.ait-bar'), search = get('search-box'), back = get('btn-back');
     if (!barHome) { barHome = document.createComment('buttons'); bar.before(barHome); }
     const over = !A.sheet.isPhone();
-    if (over && bar.parentNode !== map) { map.prepend(bar, search); bar.prepend(back); }
+    if (over && bar.parentNode !== map) { map.prepend(bar, search); get('btn-follow').after(back); }             // (after the others, so that none of them moves when it comes and goes)
     if (!over && bar.parentNode === map) { barHome.after(bar, search); get('viewport').after(back); }
     bar.classList.toggle('is-over', over);
     search.classList.toggle('is-over', over);
@@ -109,7 +105,7 @@
      past it: up to the buttons on a phone held upright, to the map itself when held sideways */
   app.makeRoom = function () {
     if (!A.sheet.isPhone()) { if (tight()) app.bringMapIn(); return; }
-    if (window.innerHeight >= 740) return;
+    if (window.innerHeight >= (A.stage.active() === 'landscape' ? 900 : 740)) return;        // (the landscape needs the room for the whole island)
     const top = document.querySelector('.ait-bar').getBoundingClientRect().top - 8;
     if (top > 1) { window.scrollBy({ top, behavior: 'instant' }); A.overlay.uiChanged(); }
   };
@@ -158,7 +154,7 @@
      level instead of leaving the page. What is selected or open replaces it in place, so a link can be shared:
      #mfg-memory-chips (a part), #company-tsmc, #layer-20, #line-power-3, #connection-75 (cards), #follow-6 (a stop). */
   function sceneFromAddress() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = A.hash();
     return A.D.scene(id) ? id : null;
   }
   function addressFor() {
@@ -172,9 +168,10 @@
     return app.current() === 'landscape' ? '' : app.current();
   }
   app.writeAddress = function () {
+    if (A.steps.isOpen()) return;          // (the first steps leave no address: a refresh starts them again)
     if (state.applying) return;
     const want = addressFor();
-    if (decodeURIComponent(location.hash.slice(1)) === want) return;
+    if (A.hash() === want) return;
     try { history.replaceState(null, '', want ? '#' + want : location.pathname + location.search); } catch (e) { /* not allowed here */ }
   };
   /* open what an address names; returns false if it names nothing */
@@ -196,13 +193,13 @@
         A.panel.open({ type: 'line', id: l.id, key: l.id }, { full: true });
         A.overlay.setSelectedLine(l.id);
       } else if ((m = id.match(/^connection-(\d+)$/)) && D.layerLinks.get(+m[1])) A.panel.open({ type: 'link', id: +m[1] }, { full: true });
-      else if ((m = id.match(/^follow-(\d+)$/))) { if (A.follow.isActive()) A.follow.exit(); A.follow.start(+m[1] - 1); }
+      else if ((m = id.match(/^follow-(\d+)$/))) { if (A.follow.isActive()) A.follow.jump(+m[1] - 1); else A.follow.start(+m[1] - 1); }
       else return false;
       return true;
     } finally { state.applying = false; }
   }
   function fromAddress() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = A.hash();
     // the page's own writes arrive here a moment later; an address that already matches what is shown is ignored, so
     // only a real change (the browser's Back, a pasted link) is acted on
     if (id === addressFor() || (A.D.scene(id) && id === app.current() && !state.selected)) return;
@@ -210,8 +207,9 @@
     applyAddress(id);
   }
   function toAddress(sid) {
+    if (A.steps.isOpen()) return;
     const want = sid === 'landscape' ? '' : sid;
-    if (decodeURIComponent(location.hash.slice(1)) === want) return;
+    if (A.hash() === want) return;
     if (want) location.hash = want;
     else history.pushState(null, '', location.pathname + location.search);
   }
@@ -478,6 +476,7 @@
     else if (document.querySelector('.ait-body').classList.contains('card-left')) A.camera.setCardRoom({ left: Math.max(0, pr.right - vr.left + 12), free });
     else A.camera.setCardRoom({ right: Math.max(0, vr.right - pr.left + 12), free });
   }
+  let lifted = false;                          // the island has been moved up above a phone's card
   function panelChanged(view, title, sizeOnly) {
     document.querySelector('.ait-body').classList.toggle('has-card', view.type !== 'closed');
     // a card whose name is not on the map lends it to the selected tag while it is open: "Gas turbines and engines · in Power plants"
@@ -490,7 +489,12 @@
     A.overlay.uiChanged();
     requestAnimationFrame(() => requestAnimationFrame(() => { A.overlay.uiChanged(); cardRoom(); A.overlay.update(); }));
     if (!sizeOnly) requestAnimationFrame(() => app.writeAddress());
-    if (view.type === 'closed') { A.sheet.set('closed'); return; }
+    if (view.type === 'closed') {
+      A.sheet.set('closed');
+      if (lifted && A.sheet.isPhone() && A.stage.active() === 'landscape' && !A.stage.busy()) A.camera.fly(A.stage.openCam(), 380);
+      lifted = false;
+      return;
+    }
     if (sizeOnly) {
       if (A.sheet.isPhone()) A.sheet.set(A.panel.isCompact() ? 'peek' : 'half');
       else keepInView(state.selected);                  // expanding keeps its side; the map moves the selection clear of it
@@ -605,6 +609,14 @@
         return { cx: u.x + u.width / 2 - ((r.left + r.right) / 2 - r.size.w / 2) / k, cy: u.y + u.height / 2 - ((r.top + r.bottom) / 2 - r.size.h / 2) / k, k };
       };
       const go = (target) => { settle(target); A.camera.fly(target, 380); };
+      // on a phone's landscape the whole island stands above the card, so that the other districts can still be tapped;
+      // closing the card brings it back (panelChanged). A reader who has zoomed in keeps the view
+      if (A.sheet.isPhone() && A.panel.isOpen() && A.stage.active() === 'landscape' && cam.k <= A.stage.openCam().k * 1.06) {
+        const L = A.stage.svg('landscape').getBBox(), k = Math.min(cam.k, (r.bottom - r.top - 62) / L.height), size = r.size;
+        go({ cx: (b.units.x + b.units.width / 2) * 0.25 + (L.x + L.width / 2) * 0.75, cy: L.y + L.height / 2 - ((r.top + r.bottom) / 2 - size.h / 2) / k, k });
+        lifted = true;
+        return;
+      }
       const inside = b.x > r.left + pad && b.x + b.w < r.right - pad && b.y > r.top + pad && b.y + b.h < r.bottom - pad;
       // a whole card covers a third of the map: the parts the arrows lead to come out from under it too, if they and the
       // selection fit beside it without zooming out much
@@ -713,7 +725,7 @@
   }
 
   function onKey(e) {
-    if (A.intro.isOpen()) return;
+    if (A.intro.isOpen() || A.steps.isOpen()) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
     if (e.key === '/' && !typing) { e.preventDefault(); A.search.open(); return; }
     if ((e.key === 'f' || e.key === 'F') && !typing && !e.metaKey && !e.ctrlKey && document.fullscreenEnabled) { app.fullScreen(); return; }
