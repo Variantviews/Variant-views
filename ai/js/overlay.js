@@ -1279,6 +1279,14 @@
   }
   /* Called as a selection is made, before anything is drawn, with the view the map is about to glide to: if the default
      places leave some words or a tag without room there, the plan is made for that view instead, when that is better */
+  /* Everything remembered about where names, words and tags stood */
+  O.forget = function () {
+    plan = null; planFor = '';
+    [wordAt, tagAt, sizes, namesNow].forEach((m) => m.clear());
+    uiCache = null; lastLinesKey = '';
+    O.uiChanged && O.uiChanged();
+    O.update();
+  };
   O.settleFor = function (target) {
     if (!linesOn || !(selected || route) || !untangleOn || (!shown.length && !exitGroups.length)) return;
     const look = () => {

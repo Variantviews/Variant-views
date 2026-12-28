@@ -37,11 +37,13 @@
     { key: '2', target: () => rectOf(words(), 7, 12), ring: true, near: onLine, sides: ['right', 'below', 'left', 'above'], act: () => A.app.openLine(theLine().id), next: 2, view: true },
     { key: '3', target: () => rectOf(document.getElementById('btn-lines'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], button: 'Next', stay: true, act: () => A.app.setLines(!A.app.linesOn()), view: 'phone' },          // (the card and arrows of step 2 stay, so that switching shows)
     { key: '4', target: () => rectOf(document.getElementById('btn-cards'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], button: 'Next', stay: true, act: () => A.app.setCards(!A.panel.cardsOn()) },
-    { key: '5', target: district, sides: ['left', 'right', 'below', 'above'], twice: true, act: () => A.stage.enter(HOME), next: 5, before: clear, view: 'phone' },
+    { key: '5', target: district, sides: ['left', 'right', 'below', 'above'], twice: true, act: goIn, next: 5, before: () => { if (phone()) { A.app.closePanel(); A.app.deselect(); } else clear(); } },          // (phones stay as close as they are)
     { key: '6', target: () => rectOf(document.getElementById('btn-back'), 5, phone() ? 26 : 99), ring: true, sides: ['below'], act: () => A.app.back(), next: 6 },
     { key: '7', target: () => rectOf(document.getElementById('btn-about'), 5, phone() ? 12 : 99), ring: true, sides: ['below'], act: openAbout, button: 'Done', before: clear },
   ];
   function clear() { A.app.closePanel(); A.app.deselect(); if (phone()) A.camera.fly(A.stage.openCam(), 480); else A.app.fitView(); }
+  /* (coming out again, the landscape opens as usual, not as close as the steps had it) */
+  async function goIn() { await A.stage.enter(HOME); A.stage.forgetView('landscape'); }
   function openAbout() { T.end(); A.intro.open(document.getElementById('btn-about')); }
 
   /* From the second step on the map is closer to Data centres, with the arrow from Manufacturing below it: a little on
@@ -99,6 +101,7 @@
     root.remove();
     root = null;
     drawn = '';
+    A.overlay.forget();                      // the names and arrows find their places afresh, not where the close view had them
     A.app.writeAddress();
   };
   function skip() { T.end(); clear(); document.getElementById('btn-search').focus({ preventScroll: true }); }

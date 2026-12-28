@@ -315,6 +315,7 @@
   }
   St.fitCam = () => A.camera.fitScene();
   /* The view the scene on screen opens with (not one kept from an earlier visit) */
+  St.forgetView = (sid) => { delete saved[sid]; };
   St.openCam = function () { const kept = saved[active]; delete saved[active]; const c = startCam(active); if (kept) saved[active] = kept; return c; };
 
   /* ---------- arranging the layers */
