@@ -2,77 +2,77 @@
   "inception": "2026-11-02",
   "as_of": "2026-12-30",
   "live": true,
-  "updated_at": "2026-12-30 14:15",
-  "portfolio_return_pct": -1.3,
-  "portfolio_day_return_pct": -1.36,
+  "updated_at": "2026-12-30 15:15",
+  "portfolio_return_pct": -1.4,
+  "portfolio_day_return_pct": -1.46,
   "benchmarks": {
-    "SPY": -2.84,
-    "QQQ": -1.83
+    "SPY": -2.91,
+    "QQQ": -1.89
   },
   "theses": [
     {
       "thesis": "Alphabet",
       "target_weight": 14.0,
-      "current_weight": 14.15,
-      "return_pct": -0.28,
+      "current_weight": 14.16,
+      "return_pct": -0.26,
       "contribution_pp": -0.04,
-      "day_return_pct": -1.67
+      "day_return_pct": -1.65
     },
     {
       "thesis": "Automation",
       "target_weight": 12.0,
-      "current_weight": 11.97,
-      "return_pct": -1.53,
-      "contribution_pp": -0.18,
-      "day_return_pct": -1.79
+      "current_weight": 11.98,
+      "return_pct": -1.58,
+      "contribution_pp": -0.19,
+      "day_return_pct": -1.83
     },
     {
       "thesis": "GLP-1",
       "target_weight": 15.0,
-      "current_weight": 13.98,
-      "return_pct": -8.04,
-      "contribution_pp": -1.21,
-      "day_return_pct": -1.19
+      "current_weight": 13.95,
+      "return_pct": -8.31,
+      "contribution_pp": -1.25,
+      "day_return_pct": -1.47
     },
     {
       "thesis": "META",
       "target_weight": 14.0,
       "current_weight": 16.41,
-      "return_pct": 15.7,
-      "contribution_pp": 2.2,
-      "day_return_pct": -2.86
+      "return_pct": 15.57,
+      "contribution_pp": 2.18,
+      "day_return_pct": -2.97
     },
     {
       "thesis": "Pets",
       "target_weight": 15.0,
-      "current_weight": 16.1,
-      "return_pct": 5.93,
+      "current_weight": 16.11,
+      "return_pct": 5.91,
       "contribution_pp": 0.89,
-      "day_return_pct": -0.38
+      "day_return_pct": -0.4
     },
     {
       "thesis": "Reinsurance",
       "target_weight": 6.0,
       "current_weight": 5.86,
-      "return_pct": -3.6,
+      "return_pct": -3.67,
       "contribution_pp": -0.22,
-      "day_return_pct": -0.6
+      "day_return_pct": -0.67
     },
     {
       "thesis": "TSMC",
       "target_weight": 14.0,
-      "current_weight": 12.18,
-      "return_pct": -14.16,
-      "contribution_pp": -1.98,
-      "day_return_pct": -0.43
+      "current_weight": 12.16,
+      "return_pct": -14.32,
+      "contribution_pp": -2.01,
+      "day_return_pct": -0.62
     },
     {
       "thesis": "Water",
       "target_weight": 10.0,
-      "current_weight": 9.36,
-      "return_pct": -7.6,
+      "current_weight": 9.37,
+      "return_pct": -7.64,
       "contribution_pp": -0.76,
-      "day_return_pct": -1.3
+      "day_return_pct": -1.34
     }
   ],
   "positions": [
@@ -85,11 +85,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 14.0,
-      "value_pct": 16.1975,
+      "value_pct": 16.1795,
       "current_weight": 16.41,
-      "return_pct": 15.7,
-      "contribution_pp": 2.2,
-      "day_return_pct": -2.86,
+      "return_pct": 15.57,
+      "contribution_pp": 2.18,
+      "day_return_pct": -2.97,
       "data_missing": false
     },
     {
@@ -101,11 +101,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 14.0,
-      "value_pct": 13.9611,
-      "current_weight": 14.15,
-      "return_pct": -0.28,
+      "value_pct": 13.9631,
+      "current_weight": 14.16,
+      "return_pct": -0.26,
       "contribution_pp": -0.04,
-      "day_return_pct": -1.67,
+      "day_return_pct": -1.65,
       "data_missing": false
     },
     {
@@ -117,11 +117,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 14.0,
-      "value_pct": 12.017,
-      "current_weight": 12.18,
-      "return_pct": -14.16,
-      "contribution_pp": -1.98,
-      "day_return_pct": -0.43,
+      "value_pct": 11.9946,
+      "current_weight": 12.16,
+      "return_pct": -14.32,
+      "contribution_pp": -2.01,
+      "day_return_pct": -0.62,
       "data_missing": false
     },
     {
@@ -133,11 +133,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 2.6598,
-      "current_weight": 2.69,
-      "return_pct": -11.34,
+      "value_pct": 2.6576,
+      "current_weight": 2.7,
+      "return_pct": -11.41,
       "contribution_pp": -0.34,
-      "day_return_pct": 0.18,
+      "day_return_pct": 0.1,
       "data_missing": false
     },
     {
@@ -149,11 +149,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 3.8049,
+      "value_pct": 3.8068,
       "current_weight": 3.86,
-      "return_pct": 26.83,
-      "contribution_pp": 0.8,
-      "day_return_pct": -1.12,
+      "return_pct": 26.89,
+      "contribution_pp": 0.81,
+      "day_return_pct": -1.06,
       "data_missing": false
     },
     {
@@ -165,11 +165,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 3.2282,
-      "current_weight": 3.27,
-      "return_pct": 7.61,
+      "value_pct": 3.234,
+      "current_weight": 3.28,
+      "return_pct": 7.8,
       "contribution_pp": 0.23,
-      "day_return_pct": -0.89,
+      "day_return_pct": -0.72,
       "data_missing": false
     },
     {
@@ -181,11 +181,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 3.2017,
-      "current_weight": 3.24,
-      "return_pct": 6.72,
+      "value_pct": 3.2041,
+      "current_weight": 3.25,
+      "return_pct": 6.8,
       "contribution_pp": 0.2,
-      "day_return_pct": -0.23,
+      "day_return_pct": -0.16,
       "data_missing": false
     },
     {
@@ -197,11 +197,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 2.9951,
+      "value_pct": 2.9841,
       "current_weight": 3.03,
-      "return_pct": -0.16,
-      "contribution_pp": -0.0,
-      "day_return_pct": 0.49,
+      "return_pct": -0.53,
+      "contribution_pp": -0.02,
+      "day_return_pct": 0.12,
       "data_missing": false
     },
     {
@@ -213,11 +213,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 6.0,
-      "value_pct": 5.7179,
-      "current_weight": 5.79,
-      "return_pct": -4.7,
-      "contribution_pp": -0.28,
-      "day_return_pct": -0.55,
+      "value_pct": 5.7015,
+      "current_weight": 5.78,
+      "return_pct": -4.98,
+      "contribution_pp": -0.3,
+      "day_return_pct": -0.83,
       "data_missing": false
     },
     {
@@ -229,11 +229,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 4.0,
-      "value_pct": 3.9436,
-      "current_weight": 4.0,
-      "return_pct": -1.41,
-      "contribution_pp": -0.06,
-      "day_return_pct": -1.07,
+      "value_pct": 3.9323,
+      "current_weight": 3.99,
+      "return_pct": -1.69,
+      "contribution_pp": -0.07,
+      "day_return_pct": -1.35,
       "data_missing": false
     },
     {
@@ -245,11 +245,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 3.0,
-      "value_pct": 2.2024,
+      "value_pct": 2.2,
       "current_weight": 2.23,
-      "return_pct": -26.59,
+      "return_pct": -26.67,
       "contribution_pp": -0.8,
-      "day_return_pct": -1.27,
+      "day_return_pct": -1.38,
       "data_missing": false
     },
     {
@@ -261,11 +261,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 1.0,
-      "value_pct": 1.0134,
+      "value_pct": 1.0123,
       "current_weight": 1.03,
-      "return_pct": 1.34,
+      "return_pct": 1.23,
       "contribution_pp": 0.01,
-      "day_return_pct": -3.58,
+      "day_return_pct": -3.69,
       "data_missing": false
     },
     {
@@ -277,11 +277,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 1.0,
-      "value_pct": 0.9162,
-      "current_weight": 0.93,
-      "return_pct": -8.38,
-      "contribution_pp": -0.08,
-      "day_return_pct": -2.77,
+      "value_pct": 0.9082,
+      "current_weight": 0.92,
+      "return_pct": -9.18,
+      "contribution_pp": -0.09,
+      "day_return_pct": -3.63,
       "data_missing": false
     },
     {
@@ -293,11 +293,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.9833,
+      "value_pct": 1.9808,
       "current_weight": 2.01,
-      "return_pct": -0.83,
+      "return_pct": -0.96,
       "contribution_pp": -0.02,
-      "day_return_pct": -2.21,
+      "day_return_pct": -2.33,
       "data_missing": false
     },
     {
@@ -309,11 +309,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.6447,
-      "current_weight": 1.67,
-      "return_pct": -17.76,
+      "value_pct": 1.6403,
+      "current_weight": 1.66,
+      "return_pct": -17.98,
       "contribution_pp": -0.36,
-      "day_return_pct": -1.49,
+      "day_return_pct": -1.75,
       "data_missing": false
     },
     {
@@ -325,11 +325,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.8279,
+      "value_pct": 1.8262,
       "current_weight": 1.85,
-      "return_pct": -8.61,
+      "return_pct": -8.69,
       "contribution_pp": -0.17,
-      "day_return_pct": -2.58,
+      "day_return_pct": -2.67,
       "data_missing": false
     },
     {
@@ -341,11 +341,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 2.022,
+      "value_pct": 2.0224,
       "current_weight": 2.05,
-      "return_pct": 1.1,
+      "return_pct": 1.12,
       "contribution_pp": 0.02,
-      "day_return_pct": 0.18,
+      "day_return_pct": 0.2,
       "data_missing": false
     },
     {
@@ -357,11 +357,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.7621,
+      "value_pct": 1.7664,
       "current_weight": 1.79,
-      "return_pct": -11.89,
-      "contribution_pp": -0.24,
-      "day_return_pct": -0.41,
+      "return_pct": -11.68,
+      "contribution_pp": -0.23,
+      "day_return_pct": -0.17,
       "data_missing": false
     },
     {
@@ -373,11 +373,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.8084,
+      "value_pct": 0.8081,
       "current_weight": 0.82,
-      "return_pct": 1.05,
+      "return_pct": 1.01,
       "contribution_pp": 0.01,
-      "day_return_pct": -0.06,
+      "day_return_pct": -0.1,
       "data_missing": false
     },
     {
@@ -389,11 +389,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.7091,
+      "value_pct": 0.7088,
       "current_weight": 0.72,
-      "return_pct": -11.37,
+      "return_pct": -11.4,
       "contribution_pp": -0.09,
-      "day_return_pct": -0.52,
+      "day_return_pct": -0.56,
       "data_missing": false
     },
     {
@@ -405,11 +405,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.7558,
+      "value_pct": 0.7555,
       "current_weight": 0.77,
-      "return_pct": -5.53,
+      "return_pct": -5.56,
       "contribution_pp": -0.04,
-      "day_return_pct": -0.98,
+      "day_return_pct": -1.02,
       "data_missing": false
     },
     {
@@ -421,11 +421,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.6796,
+      "value_pct": 0.6771,
       "current_weight": 0.69,
-      "return_pct": -15.05,
+      "return_pct": -15.36,
       "contribution_pp": -0.12,
-      "day_return_pct": -2.37,
+      "day_return_pct": -2.71,
       "data_missing": false
     },
     {
@@ -437,11 +437,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.8076,
+      "value_pct": 0.8071,
       "current_weight": 0.82,
-      "return_pct": 0.95,
+      "return_pct": 0.89,
       "contribution_pp": 0.01,
-      "day_return_pct": -0.78,
+      "day_return_pct": -0.84,
       "data_missing": false
     },
     {
@@ -469,11 +469,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.7745,
+      "value_pct": 0.7693,
       "current_weight": 0.78,
-      "return_pct": -3.19,
+      "return_pct": -3.84,
       "contribution_pp": -0.03,
-      "day_return_pct": -1.63,
+      "day_return_pct": -2.29,
       "data_missing": false
     },
     {
@@ -501,11 +501,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.7315,
+      "value_pct": 0.731,
       "current_weight": 0.74,
-      "return_pct": -8.56,
+      "return_pct": -8.62,
       "contribution_pp": -0.07,
-      "day_return_pct": 1.51,
+      "day_return_pct": 1.44,
       "data_missing": false
     },
     {
@@ -517,11 +517,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.8107,
+      "value_pct": 0.8104,
       "current_weight": 0.82,
-      "return_pct": 1.34,
+      "return_pct": 1.3,
       "contribution_pp": 0.01,
-      "day_return_pct": -1.19,
+      "day_return_pct": -1.22,
       "data_missing": false
     },
     {
@@ -533,11 +533,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 1.132,
-      "current_weight": 1.15,
-      "return_pct": 41.5,
-      "contribution_pp": 0.33,
-      "day_return_pct": -10.64,
+      "value_pct": 1.1453,
+      "current_weight": 1.16,
+      "return_pct": 43.16,
+      "contribution_pp": 0.35,
+      "day_return_pct": -9.59,
       "data_missing": false
     },
     {
@@ -613,11 +613,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 2.0091,
+      "value_pct": 2.0079,
       "current_weight": 2.04,
-      "return_pct": 0.46,
+      "return_pct": 0.39,
       "contribution_pp": 0.01,
-      "day_return_pct": -0.35,
+      "day_return_pct": -0.41,
       "data_missing": false
     },
     {
@@ -629,11 +629,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.8854,
+      "value_pct": 1.8834,
       "current_weight": 1.91,
-      "return_pct": -5.73,
-      "contribution_pp": -0.11,
-      "day_return_pct": -0.97,
+      "return_pct": -5.83,
+      "contribution_pp": -0.12,
+      "day_return_pct": -1.08,
       "data_missing": false
     },
     {
@@ -645,11 +645,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 2.0,
-      "value_pct": 1.8892,
-      "current_weight": 1.91,
-      "return_pct": -5.54,
+      "value_pct": 1.8887,
+      "current_weight": 1.92,
+      "return_pct": -5.56,
       "contribution_pp": -0.11,
-      "day_return_pct": -0.51,
+      "day_return_pct": -0.53,
       "data_missing": false
     },
     {
@@ -661,11 +661,11 @@
       "bought": "2026-11-27",
       "sold": null,
       "cost_pct": 1.1112,
-      "value_pct": 1.0956,
+      "value_pct": 1.0944,
       "current_weight": 1.11,
-      "return_pct": -1.4,
+      "return_pct": -1.52,
       "contribution_pp": -0.02,
-      "day_return_pct": 0.04,
+      "day_return_pct": -0.07,
       "data_missing": false
     },
     {
@@ -677,11 +677,11 @@
       "bought": "2026-11-27",
       "sold": null,
       "cost_pct": 1.1112,
-      "value_pct": 1.282,
+      "value_pct": 1.2816,
       "current_weight": 1.3,
-      "return_pct": 15.37,
+      "return_pct": 15.33,
       "contribution_pp": 0.17,
-      "day_return_pct": -0.67,
+      "day_return_pct": -0.71,
       "data_missing": false
     },
     {
@@ -693,11 +693,11 @@
       "bought": "2026-11-27",
       "sold": null,
       "cost_pct": 1.1112,
-      "value_pct": 1.1217,
-      "current_weight": 1.14,
-      "return_pct": 0.95,
+      "value_pct": 1.119,
+      "current_weight": 1.13,
+      "return_pct": 0.7,
       "contribution_pp": 0.01,
-      "day_return_pct": -1.53,
+      "day_return_pct": -1.77,
       "data_missing": false
     },
     {
@@ -709,11 +709,11 @@
       "bought": "2026-11-27",
       "sold": null,
       "cost_pct": 1.1112,
-      "value_pct": 1.1075,
+      "value_pct": 1.1029,
       "current_weight": 1.12,
-      "return_pct": -0.33,
-      "contribution_pp": -0.0,
-      "day_return_pct": -0.74,
+      "return_pct": -0.75,
+      "contribution_pp": -0.01,
+      "day_return_pct": -1.16,
       "data_missing": false
     }
   ],
