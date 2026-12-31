@@ -2,7 +2,7 @@
   "inception": "2026-11-02",
   "as_of": "2026-12-31",
   "live": false,
-  "updated_at": "2026-12-31 16:15",
+  "updated_at": "2026-12-31 18:15",
   "portfolio_return_pct": -1.45,
   "portfolio_day_return_pct": -0.44,
   "benchmarks": {
@@ -437,11 +437,11 @@
       "bought": null,
       "sold": null,
       "cost_pct": 0.8,
-      "value_pct": 0.8056,
+      "value_pct": 0.8061,
       "current_weight": 0.82,
-      "return_pct": 0.7,
+      "return_pct": 0.76,
       "contribution_pp": 0.01,
-      "day_return_pct": -0.41,
+      "day_return_pct": -0.34,
       "data_missing": false
     },
     {
